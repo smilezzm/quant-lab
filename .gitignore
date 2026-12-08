@@ -1,0 +1,18 @@
+# Virtual environment (recreate with `uv sync`)
+.venv/
+
+# Market data (re-download, see README)
+data/
+
+# Experiment tracking output
+mlruns/
+mlruns.db
+mlartifacts/
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
