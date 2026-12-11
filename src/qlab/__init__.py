@@ -81,3 +81,60 @@ def study_meta(study: str) -> dict:
     import yaml
 
     return yaml.safe_load(m.group(1)) or {}
+
+
+# --------------------------------------------------------------------------- datasets
+
+DATASETS_FILE = ROOT / "datasets.json"
+#: OS / tool clutter that must not change a fingerprint (Finder, Explorer, Qlib disk caches).
+_IGNORED_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini"}
+_IGNORED_DIRS = {"features_cache", "dataset_cache", "__pycache__"}
+
+
+def load_datasets() -> dict:
+    import json
+
+    if not DATASETS_FILE.exists():
+        return {}
+    return json.loads(DATASETS_FILE.read_text(encoding="utf-8"))
+
+
+def fingerprint(path: str | Path) -> dict:
+    """Content fingerprint of a data folder, identical on Mac and Windows for identical bytes.
+
+    sha256 over (posix relative path, size, bytes) of every file in sorted order, plus a
+    human-readable summary for Qlib bundles (calendar range, instrument count).
+    """
+    import hashlib
+
+    base = Path(path)
+    if not base.is_absolute():
+        base = ROOT / base
+    files = sorted(
+        p
+        for p in base.rglob("*")
+        if p.is_file()
+        and p.name not in _IGNORED_NAMES
+        and not p.name.startswith("._")
+        and not _IGNORED_DIRS.intersection(p.relative_to(base).parts)
+    )
+    h = hashlib.sha256()
+    total = 0
+    for p in files:
+        rel = p.relative_to(base).as_posix()
+        size = p.stat().st_size
+        total += size
+        h.update(f"{rel}\0{size}\0".encode())
+        with open(p, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+    out = {"sha256": h.hexdigest(), "files": len(files), "bytes": total}
+    cal = base / "calendars" / "day.txt"
+    if cal.exists():
+        days = cal.read_text(encoding="utf-8").split()
+        out["calendar"] = [days[0], days[-1]] if days else []
+        out["trading_days"] = len(days)
+        inst = base / "instruments" / "all.txt"
+        if inst.exists():
+            out["instruments_all"] = sum(1 for line in inst.open(encoding="utf-8") if line.strip())
+    return out

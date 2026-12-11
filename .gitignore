@@ -33,3 +33,25 @@ __pycache__/
 # Local-only scratch
 scratch/
 .env
+
+# OS clutter (Mac + Windows)
+Thumbs.db
+desktop.ini
+._*
+
+# Editor / agent settings that hold machine-specific paths
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# Generated locally from experiments/runs (rebuild: tools/log_runs.py --dashboard-only)
+experiments/dashboard.html
+
+# Temporary files: merge leftovers, editor backups, logs
+*.orig
+*.rej
+*.bak
+*.tmp
+*.swp
+*~
+*.log

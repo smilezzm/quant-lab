@@ -1,13 +1,21 @@
 # Research journal
 
-Shared log for both machines (mac, windows). Newest entry first. Keep "Current status" and
-"Next steps" up to date: they are the first thing read at the start of a session on either PC.
+Shared log for both machines (mac, windows). Newest entry first. Keep "Handoff", "Current status"
+and "Next steps" up to date: they are the first thing read at the start of a session on either PC.
 Experiment numbers live in [`experiments/README.md`](experiments/README.md). Reference runs by id.
+
+## Handoff
+
+<!-- Rewrite at the end of every session: which machine, when, and anything left half-done. -->
+- Last session: **mac**, 2026-12-11. Ended cleanly: everything committed and pushed.
+- Unfinished work: none.
+- Next machine should: run `uv run python tools/sync_check.py`.
 
 ## Current status
 
 - Environment: uv + Python 3.12 + Qlib 0.9.7, verified on **mac**. **windows not set up yet.**
-- Data: Qlib CN daily bundle (1999-11 → 2020-09), local to each machine (not in git).
+- Data: Qlib CN daily bundle (1999-11 → 2020-09), local to each machine (not in git). Fingerprint
+  recorded on mac in `datasets.json` (upstream version 2024-05-22). Windows copy not verified yet.
 - Layout: research lives in `studies/<slug>/` (one folder per question, one config per attempt),
   shared code in `src/qlab/`, tooling in `tools/`. Rules are in CLAUDE.md under "Where things go".
 - Studies: `baseline-lgbm-alpha158` (done, run `e688117a`).
@@ -15,14 +23,30 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
 
 ## Next steps
 
-1. Set up the Windows PC (README.md → "First-time setup") and run `tools/check_env.py` there.
-   Then re-run `studies/baseline-lgbm-alpha158/configs/csi300.yaml` and compare with `e688117a`
-   (the Mac reproduces it exactly; Windows is unknown).
+1. Set up the Windows PC (README.md → "First-time setup"), then `tools/data.py verify` (same data?),
+   `tools/check_env.py`, `tools/sync_check.py`. Re-run `studies/baseline-lgbm-alpha158/configs/csi300.yaml`
+   and compare with `e688117a` (the Mac reproduces it exactly; Windows is unknown).
 2. Study `learn-returns-and-risk`: returns, volatility, Sharpe, drawdown on a few CSI300 stocks.
 3. Study `learn-signals-and-ic`: what a signal/factor is; IC / Rank IC by hand vs Qlib's numbers.
 4. Study `learn-backtest-mechanics`: walk through the baseline backtest (TopkDropout, costs, turnover).
 
 ---
+
+## 2026-12-11 · mac · Two-PC safeguards
+
+- `tools/sync_check.py`: one start/end-of-session check (git ahead/behind/dirty + per-clone settings,
+  venv vs lock, LightGBM, Windows UTF-8 mode, data fingerprints, unexported runs, tests, journal reminder).
+- Data pinned: `datasets.json` + `tools/data.py` (record / verify / source). cn_data fingerprint
+  `0ee46a84…`, 27,130 files; upstream ETag recorded so a changed "latest" zip is detectable.
+- `tools/check_lock.py` + `tests/test_cross_platform.py`: every package must have wheels for both
+  OSes; Windows-safe file names, no case collisions, no symlinks, no absolute home paths, ASCII-only
+  YAML (Qlib reads configs with the OS encoding).
+- CLAUDE.md: two-PC playbook (WIP handoff, conflict rules per file, adding/upgrading packages,
+  new datasets, data mismatch, cross-machine results, secrets, notebooks), cross-platform code rules,
+  research hygiene. Windows setup now sets PYTHONUTF8, `core.longpaths`, short clone path.
+- Kept the repo lean: `experiments/dashboard.html` is now local-only (it duplicated the PNGs and CSV
+  data, ~100 KB per rebuild in git history); temp files (`*.orig`, logs, caches, `scratch/`) are
+  blocked by `.gitignore`, the hook and a test. No placeholder files.
 
 ## 2026-12-11 · mac · Study-based layout
 

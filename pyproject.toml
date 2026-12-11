@@ -22,6 +22,9 @@ dependencies = [
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
 
+[tool.uv]
+required-version = ">=0.13"   # same lockfile format on both PCs
+
 [tool.uv.build-backend]
 module-name = "qlab"   # shared code lives in src/qlab; `import qlab` works everywhere
 

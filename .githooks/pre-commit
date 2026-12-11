@@ -10,6 +10,8 @@ for f in $(git diff --cached --name-only --diff-filter=AM); do
   case "$f" in
     data/*|mlruns/*|mlartifacts/*|.venv/*|*.db|*.pkl|*.pickle|*.parquet|*.h5|*.hdf5|*.bin|*.zip|*.tar.gz|*.pt|*.pth|*.ckpt|*.joblib|*.npy|*.npz)
       echo "pre-commit: refusing machine-local/large artifact: $f"; status=1; continue ;;
+    *.orig|*.rej|*.bak|*.tmp|*.swp|*~|*.log|*.pyc|*/__pycache__/*|__pycache__/*|.pytest_cache/*|.ruff_cache/*|*/.ipynb_checkpoints/*|.DS_Store|*/.DS_Store|Thumbs.db|*/Thumbs.db|desktop.ini|*/desktop.ini|scratch/*|experiments/dashboard.html|.env)
+      echo "pre-commit: refusing temporary/generated/local file: $f"; status=1; continue ;;
   esac
   size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
   if [ "$size" -gt $((max_kb * 1024)) ]; then
@@ -17,7 +19,8 @@ for f in $(git diff --cached --name-only --diff-filter=AM); do
   fi
 done
 if [ $status -ne 0 ]; then
-  echo "Large outputs belong in data/ or mlruns/ (gitignored). Log runs with scripts/log_runs.py instead."
+  echo "Large outputs belong in data/ or mlruns/, throwaway work in scratch/ (all gitignored)."
+  echo "Log runs with tools/log_runs.py instead of committing artifacts."
   echo "See CLAUDE.md > 'What goes in git'."
 fi
 exit $status

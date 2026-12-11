@@ -8,7 +8,7 @@ built on [Microsoft Qlib](https://github.com/microsoft/qlib). Worked on from two
 |---|---|
 | [`JOURNAL.md`](JOURNAL.md) | progress log: current status, next steps, dated entries |
 | [`experiments/README.md`](experiments/README.md) | dashboard of every logged run (both PCs) |
-| `experiments/dashboard.html` | same, interactive (open locally in a browser) |
+| `experiments/dashboard.html` | same, interactive; built locally by `tools/log_runs.py` (not in git) |
 | [`studies/`](studies/README.md) | one folder per research question, with its attempts and conclusions |
 | [`CLAUDE.md`](CLAUDE.md) | rules for AI agents (two-PC workflow, what never goes in git) |
 
@@ -39,6 +39,7 @@ macOS / Linux (Terminal):
 curl -LsSf https://astral.sh/uv/install.sh | sh
 git clone https://github.com/smilezzm/quant-lab.git && cd quant-lab
 git config core.hooksPath .githooks
+git config pull.rebase false
 uv sync
 ./tools/fix_lightgbm_macos.sh   # macOS only
 ```
@@ -47,9 +48,13 @@ Windows (PowerShell; needs [Git for Windows](https://git-scm.com/download/win)):
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-# open a new PowerShell so `uv` is on PATH
+[Environment]::SetEnvironmentVariable("PYTHONUTF8", "1", "User")   # Python UTF-8 mode
+# open a new PowerShell so `uv` and PYTHONUTF8 take effect
+mkdir C:\dev -Force; cd C:\dev                   # short path: Windows has a 260-char path limit
 git clone https://github.com/smilezzm/quant-lab.git; cd quant-lab
 git config core.hooksPath .githooks
+git config pull.rebase false
+git config core.longpaths true
 uv sync
 ```
 
@@ -57,15 +62,17 @@ Then on either OS:
 
 ```bash
 uv run python -m qlib.cli.data qlib_data --target_dir ./data/qlib_data/cn_data --region cn --interval 1d --delete_zip_file True
-uv run python tools/check_env.py
+uv run python tools/data.py verify      # same bytes as the other PC? (fingerprints in datasets.json)
+uv run python tools/check_env.py        # deep check, should end with "OK"
+uv run python tools/sync_check.py       # git / venv / data / runs / tests, should end "All clear"
 ```
-
-The last command should end with `OK`. On Windows, a DLL error when importing lightgbm/qlib
+ On Windows, a DLL error when importing lightgbm/qlib
 means the Microsoft Visual C++ Redistributable (x64) needs installing.
 
 ## Daily workflow
 
 ```bash
+uv run python tools/sync_check.py                   # start + end of every session
 git pull                                            # get the other PC's work
 uv run python tools/new_study.py my-question --question "..."   # new research question
 uv run python tools/run_workflow.py studies/<study>/configs/<variant>.yaml --note "what this tests"
@@ -81,6 +88,8 @@ Raw MLflow runs stay local; browse them with
 `uv run mlflow ui --backend-store-uri sqlite:///mlruns.db`.
 
 A shared pre-commit hook (`.githooks/`) rejects data, MLflow stores, pickles and any file over 1 MB.
+Run `uv run python tools/sync_check.py` at the start and end of each session; it reports anything
+out of sync between the two PCs and the command that fixes it.
 
 ## macOS + LightGBM
 
@@ -94,13 +103,18 @@ wheel (all within `.venv`). Re-run it whenever `uv sync` reinstalls lightgbm. Wi
 adjustment factors), from Yahoo Finance. It covers **1999-11 → 2020-09** and is for learning
 and research, not live trading.
 
+Data never goes into git. [`datasets.json`](datasets.json) records, per dataset, the command that
+recreates it, the upstream version used, and a content fingerprint. `uv run python tools/data.py verify`
+confirms a PC holds identical data; `tools/data.py source cn_data` checks whether upstream changed.
+
 ## Layout
 
 ```
 studies/<slug>/  one folder per research question: README, configs/, notebooks/, scripts/
 src/qlab/        shared code (`import qlab`): paths, qlab.init(), naming rules
-tools/           check_env, new_study, run_workflow, log_runs, mac LightGBM fix
+tools/           sync_check, check_env, data, check_lock, new_study, run_workflow, log_runs, mac fix
 experiments/     exported run results + generated dashboard
-tests/           layout and helper tests (`uv run pytest`)
+datasets.json    data manifest: how to get each dataset + fingerprint
+tests/           layout + cross-platform guards (`uv run pytest`)
 scratch/         local throwaway work (gitignored)
 ```

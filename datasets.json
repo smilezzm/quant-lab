@@ -1,0 +1,26 @@
+{
+  "cn_data": {
+    "path": "data/qlib_data/cn_data",
+    "description": "Qlib China A-share daily bundle (CSI100/300/500, OHLCV + adj factor), from Yahoo Finance via Qlib maintainers",
+    "get": "uv run python -m qlib.cli.data qlib_data --target_dir ./data/qlib_data/cn_data --region cn --interval 1d --delete_zip_file True",
+    "source": "https://github.com/SunsetWolf/qlib_dataset/releases/download/v2/qlib_data_cn_1d_latest.zip",
+    "recorded": "2026-12-11",
+    "recorded_on": "mac",
+    "fingerprint": {
+      "sha256": "0ee46a847a013cb87aaf4ae2b38e0a55e607d5ec3abde6df9a8ccae856f06dd1",
+      "files": 27130,
+      "bytes": 284507633,
+      "calendar": [
+        "1999-11-10",
+        "2020-09-25"
+      ],
+      "trading_days": 4943,
+      "instruments_all": 3875
+    },
+    "source_version": {
+      "etag": "\"0x8DC7A28A4BD6021\"",
+      "last_modified": "Wed, 22 May 2024 06:30:16 GMT",
+      "size": 196549189
+    }
+  }
+}
