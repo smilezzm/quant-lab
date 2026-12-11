@@ -1,5 +1,5 @@
 # Qlib's canonical benchmark: Alpha158 factors -> LightGBM -> TopK-Dropout backtest on CSI300.
-# Run from the project root:  uv run qrun workflows/lgbm_alpha158_csi300.yaml
+# Run: uv run python tools/run_workflow.py studies/baseline-lgbm-alpha158/configs/csi300.yaml --note "..."
 qlib_init:
   provider_uri: "data/qlib_data/cn_data"
   region: cn

@@ -9,6 +9,7 @@ built on [Microsoft Qlib](https://github.com/microsoft/qlib). Worked on from two
 | [`JOURNAL.md`](JOURNAL.md) | progress log: current status, next steps, dated entries |
 | [`experiments/README.md`](experiments/README.md) | dashboard of every logged run (both PCs) |
 | `experiments/dashboard.html` | same, interactive (open locally in a browser) |
+| [`studies/`](studies/README.md) | one folder per research question, with its attempts and conclusions |
 | [`CLAUDE.md`](CLAUDE.md) | rules for AI agents (two-PC workflow, what never goes in git) |
 
 ## Environment rules
@@ -28,7 +29,7 @@ Everything lives in one project-local virtual environment managed by
 
 - **Add / remove a package:** `uv add <pkg>` / `uv remove <pkg>` (`--dev` for tools). Never `pip install`.
 - **Run anything:** `uv run <cmd>`, e.g. `uv run python foo.py`, `uv run jupyter lab`.
-- **Rebuild from scratch:** delete `.venv`, then `uv sync` (Mac: then `./scripts/fix_lightgbm_macos.sh`).
+- **Rebuild from scratch:** delete `.venv`, then `uv sync` (Mac: then `./tools/fix_lightgbm_macos.sh`).
 
 ## First-time setup on a new machine
 
@@ -39,7 +40,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 git clone https://github.com/smilezzm/quant-lab.git && cd quant-lab
 git config core.hooksPath .githooks
 uv sync
-./scripts/fix_lightgbm_macos.sh   # macOS only
+./tools/fix_lightgbm_macos.sh   # macOS only
 ```
 
 Windows (PowerShell; needs [Git for Windows](https://git-scm.com/download/win)):
@@ -56,7 +57,7 @@ Then on either OS:
 
 ```bash
 uv run python -m qlib.cli.data qlib_data --target_dir ./data/qlib_data/cn_data --region cn --interval 1d --delete_zip_file True
-uv run python scripts/check_env.py
+uv run python tools/check_env.py
 ```
 
 The last command should end with `OK`. On Windows, a DLL error when importing lightgbm/qlib
@@ -66,13 +67,16 @@ means the Microsoft Visual C++ Redistributable (x64) needs installing.
 
 ```bash
 git pull                                            # get the other PC's work
-uv run python scripts/run_workflow.py workflows/lgbm_alpha158_csi300.yaml --note "what this tests"
-uv run python scripts/log_runs.py --note "..."      # log runs made from notebooks / plain qrun
+uv run python tools/new_study.py my-question --question "..."   # new research question
+uv run python tools/run_workflow.py studies/<study>/configs/<variant>.yaml --note "what this tests"
+uv run python tools/log_runs.py --note "..."        # log runs made from notebooks / scripts
 # write a JOURNAL.md entry, then commit + push
 ```
 
-`run_workflow.py` runs `qrun` and then exports the run to `experiments/runs/` as a small JSON
-(metrics, params, config) and a daily CSV (returns, costs, IC), and rebuilds the dashboard.
+Work is organized by **study**: one folder per question under `studies/`, one config per
+attempt (see [`studies/README.md`](studies/README.md)). `run_workflow.py` runs `qrun` under the
+study's name and exports the run to `experiments/runs/` as a small JSON (metrics, params,
+config) and a daily CSV (returns, costs, IC), then rebuilds the dashboard, grouped by study.
 Raw MLflow runs stay local; browse them with
 `uv run mlflow ui --backend-store-uri sqlite:///mlruns.db`.
 
@@ -81,7 +85,7 @@ A shared pre-commit hook (`.githooks/`) rejects data, MLflow stores, pickles and
 ## macOS + LightGBM
 
 LightGBM's macOS wheel needs the OpenMP runtime (`libomp`), which macOS doesn't ship.
-`scripts/fix_lightgbm_macos.sh` points LightGBM at the copy bundled inside scikit-learn's
+`tools/fix_lightgbm_macos.sh` points LightGBM at the copy bundled inside scikit-learn's
 wheel (all within `.venv`). Re-run it whenever `uv sync` reinstalls lightgbm. Windows doesn't need it.
 
 ## Data
@@ -93,8 +97,10 @@ and research, not live trading.
 ## Layout
 
 ```
-experiments/  exported run results + generated dashboard   (committed)
-notebooks/    learning notebooks
-scripts/      check_env, run_workflow, log_runs, setup helpers
-workflows/    qrun YAML configs
+studies/<slug>/  one folder per research question: README, configs/, notebooks/, scripts/
+src/qlab/        shared code (`import qlab`): paths, qlab.init(), naming rules
+tools/           check_env, new_study, run_workflow, log_runs, mac LightGBM fix
+experiments/     exported run results + generated dashboard
+tests/           layout and helper tests (`uv run pytest`)
+scratch/         local throwaway work (gitignored)
 ```

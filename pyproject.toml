@@ -18,6 +18,13 @@ dependencies = [
     "yfinance>=1.8.0",
 ]
 
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "qlab"   # shared code lives in src/qlab; `import qlab` works everywhere
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
@@ -27,3 +34,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 extend-include = ["*.ipynb"]
+src = ["src", "tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

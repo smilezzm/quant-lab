@@ -2,7 +2,7 @@
 # LightGBM's macOS wheel links against libomp (OpenMP) but doesn't ship it,
 # expecting Homebrew's copy. scikit-learn's wheel bundles libomp, so we add an
 # rpath from lib_lightgbm.dylib to sklearn/.dylibs. Everything stays inside .venv.
-# Idempotent: safe to re-run. Re-run after `uv sync` reinstalls lightgbm.
+# Idempotent: safe to re-run. Re-run after `uv sync` reinstalls lightgbm. Run from anywhere: ./tools/fix_lightgbm_macos.sh
 set -eu
 cd "$(dirname "$0")/.."
 [ "$(uname)" = "Darwin" ] || { echo "Not macOS, nothing to do."; exit 0; }

@@ -2429,7 +2429,7 @@ wheels = [
 [[package]]
 name = "quant-lab"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "ipykernel" },
     { name = "jupyterlab" },

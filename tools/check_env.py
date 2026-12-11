@@ -1,8 +1,9 @@
 """Smoke test for the quant-lab environment.
 
-Run with:  uv run python scripts/check_env.py
+Run with:  uv run python tools/check_env.py
 Checks: interpreter is the project venv, Qlib reads local data, the expression
-engine works (incl. compiled Cython ops), and LightGBM trains.
+engine works (incl. compiled Cython ops), LightGBM trains, and the shared
+`qlab` package is installed.
 """
 
 import os
@@ -12,7 +13,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "qlib_data" / "cn_data"
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")  # silence MLflow log noise
 
 
@@ -21,6 +21,13 @@ def main() -> None:
         f"Not running inside the project venv: {sys.prefix}"
     )
     print(f"python   {sys.version.split()[0]}  ({sys.prefix})  on {platform.system()}")
+
+    try:
+        import qlab
+    except ImportError:
+        sys.exit("The project package `qlab` is not installed. Run:  uv sync")
+    assert qlab.ROOT == ROOT, f"qlab is installed from another checkout: {qlab.ROOT}"
+    DATA = qlab.DATA_DIR
 
     hooks = subprocess.run(
         ["git", "config", "core.hooksPath"], cwd=ROOT, check=False, capture_output=True, text=True
@@ -34,7 +41,7 @@ def main() -> None:
         import lightgbm as lgb
     except OSError as e:
         hint = (
-            "run ./scripts/fix_lightgbm_macos.sh"
+            "run ./tools/fix_lightgbm_macos.sh"
             if platform.system() == "Darwin"
             else "install the Microsoft Visual C++ Redistributable (x64)"
         )
@@ -42,14 +49,13 @@ def main() -> None:
     import numpy as np
     import pandas as pd
     import qlib
-    from qlib.constant import REG_CN
     from qlib.data import D
 
     print(
         f"qlib {qlib.__version__} | numpy {np.__version__} | pandas {pd.__version__} | lightgbm {lgb.__version__}"
     )
 
-    qlib.init(provider_uri=str(DATA), region=REG_CN)
+    qlab.init()
 
     cal = D.calendar(freq="day")
     print(f"calendar {cal[0].date()} -> {cal[-1].date()} ({len(cal)} days)")

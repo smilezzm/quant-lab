@@ -8,18 +8,33 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
 
 - Environment: uv + Python 3.12 + Qlib 0.9.7, verified on **mac**. **windows not set up yet.**
 - Data: Qlib CN daily bundle (1999-11 → 2020-09), local to each machine (not in git).
-- Experiments: 1 baseline run (`e688117a`, LightGBM + Alpha158 on CSI300).
+- Layout: research lives in `studies/<slug>/` (one folder per question, one config per attempt),
+  shared code in `src/qlab/`, tooling in `tools/`. Rules are in CLAUDE.md under "Where things go".
+- Studies: `baseline-lgbm-alpha158` (done, run `e688117a`).
 - Learning progress: environment only, no concept notebooks yet.
 
 ## Next steps
 
-1. Set up the Windows PC (README.md → "First-time setup", Windows column) and run
-   `scripts/check_env.py` there. Optionally re-run the baseline to confirm the same metrics.
-2. Notebook 01: returns, volatility, Sharpe, drawdown on a few CSI300 stocks.
-3. Notebook 02: what a signal/factor is, and IC / Rank IC, computed by hand vs Qlib's numbers.
-4. Notebook 03: walk through the baseline backtest (TopkDropout, costs, turnover).
+1. Set up the Windows PC (README.md → "First-time setup") and run `tools/check_env.py` there.
+   Then re-run `studies/baseline-lgbm-alpha158/configs/csi300.yaml` and compare with `e688117a`
+   (the Mac reproduces it exactly; Windows is unknown).
+2. Study `learn-returns-and-risk`: returns, volatility, Sharpe, drawdown on a few CSI300 stocks.
+3. Study `learn-signals-and-ic`: what a signal/factor is; IC / Rank IC by hand vs Qlib's numbers.
+4. Study `learn-backtest-mechanics`: walk through the baseline backtest (TopkDropout, costs, turnover).
 
 ---
+
+## 2026-12-11 · mac · Study-based layout
+
+- Reorganized by research question: `studies/<slug>/` (README with front matter, `configs/<variant>.yaml`,
+  `notebooks/`, `scripts/`), shared package `src/qlab` (`import qlab`, `qlab.init()`), tooling moved
+  `scripts/` → `tools/`, baseline config moved `workflows/lgbm_alpha158_csi300.yaml` →
+  `studies/baseline-lgbm-alpha158/configs/csi300.yaml`. Older entries below use the old paths.
+- `tools/new_study.py` scaffolds a study; `run_workflow.py` names the MLflow experiment after the
+  study; the dashboard is grouped by study with one chart each; run files are now
+  `<date>_<study>__<variant>_<id8>`. `tests/test_layout.py` checks the conventions.
+- End-to-end trial (throwaway study, deleted afterwards): the run was filed correctly, and the
+  baseline re-ran **bit-identically** on the Mac.
 
 ## 2026-12-11 · mac · Cross-PC logging and dashboard
 

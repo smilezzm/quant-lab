@@ -1,12 +1,13 @@
 {
   "id": "e688117a",
   "run_id": "e688117ad39b48419af058876055d99a",
+  "study": "baseline-lgbm-alpha158",
+  "variant": "csi300",
   "date": "2026-12-08",
   "started_utc": "2026-12-08T07:12:33+00:00",
   "duration_s": 57,
   "machine": "mac",
-  "config": "lgbm_alpha158_csi300",
-  "config_path": "workflows/lgbm_alpha158_csi300.yaml",
+  "config_path": "studies/baseline-lgbm-alpha158/configs/csi300.yaml",
   "experiment": "workflow",
   "git_head_at_export": "e5b1fe6",
   "notes": "Baseline: Qlib's reference LightGBM on Alpha158 (CSI300). Matches published benchmark.",
@@ -119,5 +120,5 @@
       }
     }
   },
-  "curve_file": "2026-12-08_lgbm_alpha158_csi300_e688117a.csv"
+  "curve_file": "2026-12-08_baseline-lgbm-alpha158__csi300_e688117a.csv"
 }
