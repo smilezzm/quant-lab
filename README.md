@@ -1,69 +1,100 @@
 # quant-lab
 
 A personal lab for learning quant definitions, strategies and research workflows,
-built on [Microsoft Qlib](https://github.com/microsoft/qlib).
+built on [Microsoft Qlib](https://github.com/microsoft/qlib). Worked on from two PCs
+(Mac + Windows), synced through this GitHub repo.
+
+| Where to look | What it is |
+|---|---|
+| [`JOURNAL.md`](JOURNAL.md) | progress log: current status, next steps, dated entries |
+| [`experiments/README.md`](experiments/README.md) | dashboard of every logged run (both PCs) |
+| `experiments/dashboard.html` | same, interactive (open locally in a browser) |
+| [`CLAUDE.md`](CLAUDE.md) | rules for AI agents (two-PC workflow, what never goes in git) |
 
 ## Environment rules
 
 Everything lives in one project-local virtual environment managed by
 [uv](https://docs.astral.sh/uv/). Nothing is installed system-wide.
 
-| What | Where | Tracked in git |
+| What | Where | In git |
 |---|---|---|
-| Python 3.12 (pinned in `.python-version`) | `~/.local/share/uv/python/` (uv-managed, not system Python) | – |
+| Python 3.12 (pinned in `.python-version`) | uv-managed, not system Python | – |
 | Virtual env (prompt name `qlab`) | `.venv/` | no |
 | Declared dependencies | `pyproject.toml` | yes |
-| Exact resolved versions of every package | `uv.lock` | yes |
-| Qlib market data | `data/qlib_data/cn_data/` | no |
-| Experiment runs (MLflow) | `mlruns.db`, `mlruns/` | no |
+| Exact resolved versions (all platforms) | `uv.lock` | yes |
+| Qlib market data (~320 MB) | `data/qlib_data/cn_data/` | no |
+| Raw MLflow runs (per machine) | `mlruns.db`, `mlruns/` | no |
+| Exported run results + dashboard | `experiments/` | yes |
 
-- **Add a package:** `uv add <pkg>` (or `uv add --dev <pkg>` for tools). Never `pip install`.
-- **Remove a package:** `uv remove <pkg>`.
-- **Run anything:** `uv run <cmd>` always uses `.venv`, e.g. `uv run python foo.py`,
-  `uv run jupyter lab`. Or `source .venv/bin/activate` (prompt shows `(qlab)`).
-- **Rebuild from scratch:** `rm -rf .venv && uv sync && ./scripts/fix_lightgbm_macos.sh`.
-  `uv.lock` guarantees identical versions.
+- **Add / remove a package:** `uv add <pkg>` / `uv remove <pkg>` (`--dev` for tools). Never `pip install`.
+- **Run anything:** `uv run <cmd>`, e.g. `uv run python foo.py`, `uv run jupyter lab`.
+- **Rebuild from scratch:** delete `.venv`, then `uv sync` (Mac: then `./scripts/fix_lightgbm_macos.sh`).
 
-## First-time setup (on a new machine)
+## First-time setup on a new machine
+
+macOS / Linux (Terminal):
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh     # installs uv to ~/.local/bin
-uv sync                                             # Python 3.12 + all packages into .venv
-./scripts/fix_lightgbm_macos.sh                     # macOS only, see below
-uv run python -m qlib.cli.data qlib_data --target_dir ./data/qlib_data/cn_data --region cn --interval 1d --delete_zip_file True
-uv run python scripts/check_env.py                  # should end with "OK"
+curl -LsSf https://astral.sh/uv/install.sh | sh
+git clone https://github.com/smilezzm/quant-lab.git && cd quant-lab
+git config core.hooksPath .githooks
+uv sync
+./scripts/fix_lightgbm_macos.sh   # macOS only
 ```
 
-### macOS + LightGBM
+Windows (PowerShell; needs [Git for Windows](https://git-scm.com/download/win)):
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+# open a new PowerShell so `uv` is on PATH
+git clone https://github.com/smilezzm/quant-lab.git; cd quant-lab
+git config core.hooksPath .githooks
+uv sync
+```
+
+Then on either OS:
+
+```bash
+uv run python -m qlib.cli.data qlib_data --target_dir ./data/qlib_data/cn_data --region cn --interval 1d --delete_zip_file True
+uv run python scripts/check_env.py
+```
+
+The last command should end with `OK`. On Windows, a DLL error when importing lightgbm/qlib
+means the Microsoft Visual C++ Redistributable (x64) needs installing.
+
+## Daily workflow
+
+```bash
+git pull                                            # get the other PC's work
+uv run python scripts/run_workflow.py workflows/lgbm_alpha158_csi300.yaml --note "what this tests"
+uv run python scripts/log_runs.py --note "..."      # log runs made from notebooks / plain qrun
+# write a JOURNAL.md entry, then commit + push
+```
+
+`run_workflow.py` runs `qrun` and then exports the run to `experiments/runs/` as a small JSON
+(metrics, params, config) and a daily CSV (returns, costs, IC), and rebuilds the dashboard.
+Raw MLflow runs stay local; browse them with
+`uv run mlflow ui --backend-store-uri sqlite:///mlruns.db`.
+
+A shared pre-commit hook (`.githooks/`) rejects data, MLflow stores, pickles and any file over 1 MB.
+
+## macOS + LightGBM
 
 LightGBM's macOS wheel needs the OpenMP runtime (`libomp`), which macOS doesn't ship.
-Instead of installing Homebrew, `scripts/fix_lightgbm_macos.sh` points LightGBM at the
-copy bundled inside scikit-learn's wheel (all within `.venv`). Re-run it whenever `uv sync`
-reinstalls lightgbm; the check script will fail with `Library not loaded: @rpath/libomp.dylib`
-if you forget. (Alternative: `brew install libomp`, which makes the script unnecessary.)
+`scripts/fix_lightgbm_macos.sh` points LightGBM at the copy bundled inside scikit-learn's
+wheel (all within `.venv`). Re-run it whenever `uv sync` reinstalls lightgbm. Windows doesn't need it.
 
 ## Data
 
-`qlib_data_cn_1d` is Qlib's official China A-share daily dataset (CSI300/CSI500, prices,
-volume, adjustment factors), sourced from Yahoo Finance. It covers **1999-11 → 2020-09** and is
-meant for learning and research, not live trading.
-
-## Running a workflow
-
-```bash
-uv run qrun workflows/lgbm_alpha158_csi300.yaml
-```
-
-Alpha158 factors → LightGBM → TopK-Dropout backtest on CSI300 (2017–2020 test). Reference run
-on this machine: IC 0.046, Rank ICIR 0.40, excess annual return after costs 10.6%,
-information ratio 1.19, max drawdown −10%.
-
-Browse runs: `uv run mlflow ui --backend-store-uri sqlite:///mlruns.db`
+`qlib_data_cn_1d` is Qlib's China A-share daily dataset (CSI300/CSI500, prices, volume,
+adjustment factors), from Yahoo Finance. It covers **1999-11 → 2020-09** and is for learning
+and research, not live trading.
 
 ## Layout
 
 ```
-notebooks/   learning notebooks
-scripts/     env check + setup helpers
-workflows/   qrun YAML configs
+experiments/  exported run results + generated dashboard   (committed)
+notebooks/    learning notebooks
+scripts/      check_env, run_workflow, log_runs, setup helpers
+workflows/    qrun YAML configs
 ```

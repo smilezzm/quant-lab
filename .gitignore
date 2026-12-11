@@ -16,3 +16,20 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+
+# Large binary artifacts (never commit; see CLAUDE.md)
+*.pkl
+*.pickle
+*.parquet
+*.h5
+*.pt
+*.pth
+*.ckpt
+*.joblib
+*.npy
+*.npz
+*.zip
+
+# Local-only scratch
+scratch/
+.env

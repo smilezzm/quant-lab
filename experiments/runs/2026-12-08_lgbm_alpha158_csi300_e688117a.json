@@ -1,0 +1,123 @@
+{
+  "id": "e688117a",
+  "run_id": "e688117ad39b48419af058876055d99a",
+  "date": "2026-12-08",
+  "started_utc": "2026-12-08T07:12:33+00:00",
+  "duration_s": 57,
+  "machine": "mac",
+  "config": "lgbm_alpha158_csi300",
+  "config_path": "workflows/lgbm_alpha158_csi300.yaml",
+  "experiment": "workflow",
+  "git_head_at_export": "e5b1fe6",
+  "notes": "Baseline: Qlib's reference LightGBM on Alpha158 (CSI300). Matches published benchmark.",
+  "metrics": {
+    "1day.excess_return_with_cost.annualized_return": 0.106159,
+    "1day.excess_return_with_cost.information_ratio": 1.186658,
+    "1day.excess_return_with_cost.max_drawdown": -0.100053,
+    "1day.excess_return_with_cost.mean": 0.000446,
+    "1day.excess_return_with_cost.std": 0.005799,
+    "1day.excess_return_without_cost.annualized_return": 0.152438,
+    "1day.excess_return_without_cost.information_ratio": 1.703585,
+    "1day.excess_return_without_cost.max_drawdown": -0.085933,
+    "1day.excess_return_without_cost.mean": 0.00064,
+    "1day.excess_return_without_cost.std": 0.0058,
+    "1day.ffr": 1.0,
+    "1day.pa": 0.0,
+    "1day.pos": 0.0,
+    "IC": 0.046384,
+    "ICIR": 0.377919,
+    "Rank IC": 0.048605,
+    "Rank ICIR": 0.403804
+  },
+  "params": {
+    "dataset.class": "DatasetH",
+    "dataset.kwargs.handler.class": "Alpha158",
+    "dataset.kwargs.handler.kwargs.end_time": "2020-08-01",
+    "dataset.kwargs.handler.kwargs.fit_end_time": "2014-12-31",
+    "dataset.kwargs.handler.kwargs.fit_start_time": "2008-01-01",
+    "dataset.kwargs.handler.kwargs.instruments": "csi300",
+    "dataset.kwargs.handler.kwargs.start_time": "2008-01-01",
+    "dataset.kwargs.handler.module_path": "qlib.contrib.data.handler",
+    "dataset.kwargs.segments.test": "[datetime.date(2017, 1, 1), datetime.date(2020, 8, 1)]",
+    "dataset.kwargs.segments.train": "[datetime.date(2008, 1, 1), datetime.date(2014, 12, 31)]",
+    "dataset.kwargs.segments.valid": "[datetime.date(2015, 1, 1), datetime.date(2016, 12, 31)]",
+    "dataset.module_path": "qlib.data.dataset",
+    "model.class": "LGBModel",
+    "model.kwargs.colsample_bytree": "0.8879",
+    "model.kwargs.lambda_l1": "205.6999",
+    "model.kwargs.lambda_l2": "580.9768",
+    "model.kwargs.learning_rate": "0.2",
+    "model.kwargs.loss": "mse",
+    "model.kwargs.max_depth": "8",
+    "model.kwargs.num_leaves": "210",
+    "model.kwargs.num_threads": "8",
+    "model.kwargs.subsample": "0.8789",
+    "model.module_path": "qlib.contrib.model.gbdt"
+  },
+  "config_summary": {
+    "market": "csi300",
+    "benchmark": "SH000300",
+    "model": {
+      "class": "LGBModel",
+      "module_path": "qlib.contrib.model.gbdt",
+      "kwargs": {
+        "loss": "mse",
+        "colsample_bytree": 0.8879,
+        "learning_rate": 0.2,
+        "subsample": 0.8789,
+        "lambda_l1": 205.6999,
+        "lambda_l2": 580.9768,
+        "max_depth": 8,
+        "num_leaves": 210,
+        "num_threads": 8
+      }
+    },
+    "handler": {
+      "class": "Alpha158",
+      "kwargs": {
+        "start_time": "2008-01-01",
+        "end_time": "2020-08-01",
+        "fit_start_time": "2008-01-01",
+        "fit_end_time": "2014-12-31",
+        "instruments": "csi300"
+      }
+    },
+    "segments": {
+      "train": [
+        "2008-01-01",
+        "2014-12-31"
+      ],
+      "valid": [
+        "2015-01-01",
+        "2016-12-31"
+      ],
+      "test": [
+        "2017-01-01",
+        "2020-08-01"
+      ]
+    },
+    "strategy": {
+      "class": "TopkDropoutStrategy",
+      "module_path": "qlib.contrib.strategy",
+      "kwargs": {
+        "signal": "<PRED>",
+        "topk": 50,
+        "n_drop": 5
+      }
+    },
+    "backtest": {
+      "start_time": "2017-01-01",
+      "end_time": "2020-08-01",
+      "account": 100000000,
+      "benchmark": "SH000300",
+      "exchange_kwargs": {
+        "limit_threshold": 0.095,
+        "deal_price": "close",
+        "open_cost": 0.0005,
+        "close_cost": 0.0015,
+        "min_cost": 5
+      }
+    }
+  },
+  "curve_file": "2026-12-08_lgbm_alpha158_csi300_e688117a.csv"
+}

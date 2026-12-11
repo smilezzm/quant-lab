@@ -1,0 +1,6 @@
+# Same bytes on Mac and Windows: LF in the repo and in working trees.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
