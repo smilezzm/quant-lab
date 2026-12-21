@@ -27,3 +27,5 @@ whether Windows gives identical numbers is not yet known.
 
 Pipeline: Alpha158 (158 price/volume factors) → LightGBM regressor predicting next-day return →
 TopK-Dropout strategy (hold the top 50, swap at most 5 per day) with A-share costs and limit rules.
+
+New to this? [`docs/how-the-baseline-works.md`](../../docs/how-the-baseline-works.md) explains every step in plain language.

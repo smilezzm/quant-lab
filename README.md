@@ -6,6 +6,7 @@ built on [Microsoft Qlib](https://github.com/microsoft/qlib). Worked on from two
 
 | Where to look | What it is |
 |---|---|
+| [`docs/how-the-baseline-works.md`](docs/how-the-baseline-works.md) | **start here if you're new**: plain-language guide to the first model (features, trees, scores, metrics) |
 | [`JOURNAL.md`](JOURNAL.md) | progress log: current status, next steps, dated entries |
 | [`experiments/README.md`](experiments/README.md) | dashboard of every logged run (both PCs) |
 | `experiments/dashboard.html` | same, interactive; built locally by `tools/log_runs.py` (not in git) |
