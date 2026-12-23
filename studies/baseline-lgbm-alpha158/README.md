@@ -17,13 +17,14 @@ Deciding metrics: IC / Rank ICIR and excess return after costs.
 
 | Variant | What changed vs. the previous attempt | Outcome |
 |---|---|---|
-| `csi300` | Qlib's reference config; MLflow store switched to SQLite | IC 0.046, Rank ICIR 0.40, excess 10.6%/yr after costs, IR 1.19 (run `e688117a`) |
+| `csi300` | Qlib's reference config; MLflow store switched to SQLite | IC 0.046, Rank ICIR 0.40, excess 10.6%/yr after costs, IR 1.19 (Mac run `e688117a`, Windows run `24ca9136`) |
 
 ## Conclusions
 
 Matches Qlib's published benchmark, so the environment is trustworthy, and this is the reference
-point for later studies. A re-run on the same Mac (2026-12-11) reproduced every metric exactly;
-whether Windows gives identical numbers is not yet known.
+point for later studies. A re-run on the same Mac (2026-12-11) reproduced every metric exactly. Windows
+(2026-12-22, run `24ca9136`) gives the same returns, risk and IC to six decimals; only Rank ICIR differs, by
+0.000003. Results from the two PCs can be compared.
 
 Pipeline: Alpha158 (158 price/volume factors) → LightGBM regressor predicting next-day return →
 TopK-Dropout strategy (hold the top 50, swap at most 5 per day) with A-share costs and limit rules.

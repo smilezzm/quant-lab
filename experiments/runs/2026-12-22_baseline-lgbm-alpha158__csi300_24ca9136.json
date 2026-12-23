@@ -1,16 +1,16 @@
 {
-  "id": "c1ea90f6",
-  "run_id": "c1ea90f6dc814914a98d8841217f7a6b",
-  "study": "learn-gbdt-from-scratch",
-  "variant": "lightgbm-reference",
-  "date": "2026-12-21",
-  "started_utc": "2026-12-21T13:13:01+00:00",
-  "duration_s": 41,
-  "machine": "mac",
-  "config_path": "studies/learn-gbdt-from-scratch/configs/lightgbm-reference.yaml",
-  "experiment": "learn-gbdt-from-scratch",
-  "git_head_at_export": "7466373",
-  "notes": "LightGBM reference inside this study.",
+  "id": "24ca9136",
+  "run_id": "24ca9136f4284f55837f327b539b247c",
+  "study": "baseline-lgbm-alpha158",
+  "variant": "csi300",
+  "date": "2026-12-22",
+  "started_utc": "2026-12-23T01:42:18+00:00",
+  "duration_s": 207,
+  "machine": "windows",
+  "config_path": "studies/baseline-lgbm-alpha158/configs/csi300.yaml",
+  "experiment": "baseline-lgbm-alpha158",
+  "git_head_at_export": "5ac0909",
+  "notes": "Baseline re-run on Windows: does it match the Mac's e688117a?",
   "metrics": {
     "1day.excess_return_with_cost.annualized_return": 0.106159,
     "1day.excess_return_with_cost.information_ratio": 1.186658,
@@ -28,7 +28,7 @@
     "IC": 0.046384,
     "ICIR": 0.377919,
     "Rank IC": 0.048605,
-    "Rank ICIR": 0.403804
+    "Rank ICIR": 0.403807
   },
   "params": {
     "dataset.class": "DatasetH",
@@ -120,5 +120,5 @@
       }
     }
   },
-  "curve_file": "2026-12-21_learn-gbdt-from-scratch__lightgbm-reference_c1ea90f6.csv"
+  "curve_file": "2026-12-22_baseline-lgbm-alpha158__csi300_24ca9136.csv"
 }
