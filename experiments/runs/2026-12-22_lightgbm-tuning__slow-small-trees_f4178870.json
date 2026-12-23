@@ -1,0 +1,134 @@
+{
+  "id": "f4178870",
+  "run_id": "f4178870763d421bb31cfd3f81d0da45",
+  "study": "lightgbm-tuning",
+  "variant": "slow-small-trees",
+  "date": "2026-12-22",
+  "started_utc": "2026-12-23T02:15:35+00:00",
+  "duration_s": 211,
+  "machine": "windows",
+  "config_path": "studies/lightgbm-tuning/configs/slow-small-trees.yaml",
+  "experiment": "lightgbm-tuning",
+  "git_head_at_export": "f9e1f59",
+  "notes": "Finalist (trial t18, seed 1) on test. Averages over 5 seeds: results/test.csv.",
+  "metrics": {
+    "1day.excess_return_with_cost.annualized_return": 0.109829,
+    "1day.excess_return_with_cost.information_ratio": 1.292465,
+    "1day.excess_return_with_cost.max_drawdown": -0.07394,
+    "1day.excess_return_with_cost.mean": 0.000461,
+    "1day.excess_return_with_cost.std": 0.005508,
+    "1day.excess_return_without_cost.annualized_return": 0.155437,
+    "1day.excess_return_without_cost.information_ratio": 1.828406,
+    "1day.excess_return_without_cost.max_drawdown": -0.065174,
+    "1day.excess_return_without_cost.mean": 0.000653,
+    "1day.excess_return_without_cost.std": 0.005511,
+    "1day.ffr": 1.0,
+    "1day.pa": 0.0,
+    "1day.pos": 0.0,
+    "IC": 0.054741,
+    "ICIR": 0.425062,
+    "Rank IC": 0.053151,
+    "Rank ICIR": 0.435243
+  },
+  "params": {
+    "dataset.class": "DatasetH",
+    "dataset.kwargs.handler.class": "Alpha158",
+    "dataset.kwargs.handler.kwargs.end_time": "2020-08-01",
+    "dataset.kwargs.handler.kwargs.fit_end_time": "2014-12-31",
+    "dataset.kwargs.handler.kwargs.fit_start_time": "2008-01-01",
+    "dataset.kwargs.handler.kwargs.instruments": "csi300",
+    "dataset.kwargs.handler.kwargs.start_time": "2008-01-01",
+    "dataset.kwargs.handler.module_path": "qlib.contrib.data.handler",
+    "dataset.kwargs.segments.test": "[datetime.date(2017, 1, 1), datetime.date(2020, 8, 1)]",
+    "dataset.kwargs.segments.train": "[datetime.date(2008, 1, 1), datetime.date(2014, 12, 31)]",
+    "dataset.kwargs.segments.valid": "[datetime.date(2015, 1, 1), datetime.date(2016, 12, 31)]",
+    "dataset.module_path": "qlib.data.dataset",
+    "model.class": "LGBModel",
+    "model.kwargs.colsample_bytree": "0.848",
+    "model.kwargs.deterministic": "True",
+    "model.kwargs.force_col_wise": "True",
+    "model.kwargs.lambda_l1": "50.3",
+    "model.kwargs.lambda_l2": "84.46",
+    "model.kwargs.learning_rate": "0.038",
+    "model.kwargs.loss": "mse",
+    "model.kwargs.max_depth": "10",
+    "model.kwargs.min_child_samples": "85",
+    "model.kwargs.num_leaves": "29",
+    "model.kwargs.num_threads": "8",
+    "model.kwargs.seed": "1",
+    "model.kwargs.subsample": "0.78",
+    "model.kwargs.subsample_freq": "1",
+    "model.module_path": "qlib.contrib.model.gbdt"
+  },
+  "config_summary": {
+    "market": "csi300",
+    "benchmark": "SH000300",
+    "model": {
+      "class": "LGBModel",
+      "module_path": "qlib.contrib.model.gbdt",
+      "kwargs": {
+        "loss": "mse",
+        "learning_rate": 0.038,
+        "num_leaves": 29,
+        "max_depth": 10,
+        "lambda_l1": 50.3,
+        "lambda_l2": 84.46,
+        "colsample_bytree": 0.848,
+        "subsample": 0.78,
+        "subsample_freq": 1,
+        "min_child_samples": 85,
+        "seed": 1,
+        "deterministic": true,
+        "force_col_wise": true,
+        "num_threads": 8
+      }
+    },
+    "handler": {
+      "class": "Alpha158",
+      "kwargs": {
+        "start_time": "2008-01-01",
+        "end_time": "2020-08-01",
+        "fit_start_time": "2008-01-01",
+        "fit_end_time": "2014-12-31",
+        "instruments": "csi300"
+      }
+    },
+    "segments": {
+      "train": [
+        "2008-01-01",
+        "2014-12-31"
+      ],
+      "valid": [
+        "2015-01-01",
+        "2016-12-31"
+      ],
+      "test": [
+        "2017-01-01",
+        "2020-08-01"
+      ]
+    },
+    "strategy": {
+      "class": "TopkDropoutStrategy",
+      "module_path": "qlib.contrib.strategy",
+      "kwargs": {
+        "signal": "<PRED>",
+        "topk": 50,
+        "n_drop": 5
+      }
+    },
+    "backtest": {
+      "start_time": "2017-01-01",
+      "end_time": "2020-08-01",
+      "account": 100000000,
+      "benchmark": "SH000300",
+      "exchange_kwargs": {
+        "limit_threshold": 0.095,
+        "deal_price": "close",
+        "open_cost": 0.0005,
+        "close_cost": 0.0015,
+        "min_cost": 5
+      }
+    }
+  },
+  "curve_file": "2026-12-22_lightgbm-tuning__slow-small-trees_f4178870.csv"
+}

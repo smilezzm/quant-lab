@@ -1,0 +1,35 @@
+{
+  "id": "b9a6b69e",
+  "run_id": "b9a6b69e702249c9b69069709f09f746",
+  "study": "lightgbm-tuning",
+  "variant": "random-search",
+  "date": "2026-12-22",
+  "started_utc": "2026-12-23T01:58:24+00:00",
+  "duration_s": 0,
+  "machine": "windows",
+  "config_path": null,
+  "experiment": "lightgbm-tuning",
+  "git_head_at_export": "f9e1f59",
+  "notes": "Random search, 40 settings, 1 seed; best trial shown (t18). Valid only.",
+  "metrics": {
+    "folds.IC": 0.073157,
+    "folds.Rank IC": 0.075654,
+    "trees": 200.0,
+    "valid.IC": 0.075832,
+    "valid.Rank IC": 0.072882
+  },
+  "params": {
+    "colsample_bytree": "0.848",
+    "lambda_l1": "50.3",
+    "lambda_l2": "84.46",
+    "learning_rate": "0.038",
+    "max_depth": "10",
+    "min_child_samples": "85",
+    "model": "lightgbm",
+    "num_leaves": "29",
+    "seeds": "0",
+    "subsample": "0.78"
+  },
+  "config_summary": null,
+  "curve_file": null
+}

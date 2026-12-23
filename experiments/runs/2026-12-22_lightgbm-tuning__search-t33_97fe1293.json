@@ -1,0 +1,39 @@
+{
+  "id": "97fe1293",
+  "run_id": "97fe1293e5254d7da49cafb2f7ef4ded",
+  "study": "lightgbm-tuning",
+  "variant": "search-t33",
+  "date": "2026-12-22",
+  "started_utc": "2026-12-23T02:09:06+00:00",
+  "duration_s": 1,
+  "machine": "windows",
+  "config_path": null,
+  "experiment": "lightgbm-tuning",
+  "git_head_at_export": "f9e1f59",
+  "notes": "search-t33 re-scored with 5 fresh seeds. Valid only.",
+  "metrics": {
+    "folds.IC": 0.070631,
+    "folds.IC.std": 0.000977,
+    "folds.Rank IC": 0.073716,
+    "folds.Rank IC.std": 0.000941,
+    "trees": 296.0,
+    "valid.IC": 0.072102,
+    "valid.IC.std": 0.001253,
+    "valid.Rank IC": 0.07086,
+    "valid.Rank IC.std": 0.001197
+  },
+  "params": {
+    "colsample_bytree": "0.682",
+    "lambda_l1": "24.95",
+    "lambda_l2": "674.15",
+    "learning_rate": "0.0424",
+    "max_depth": "4",
+    "min_child_samples": "1947",
+    "model": "lightgbm",
+    "num_leaves": "229",
+    "seeds": "1 2 3 4 5",
+    "subsample": "0.828"
+  },
+  "config_summary": null,
+  "curve_file": null
+}

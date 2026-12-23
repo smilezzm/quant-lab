@@ -1,0 +1,39 @@
+{
+  "id": "f39bc3cf",
+  "run_id": "f39bc3cfa05e4489a4ec3f217c8e34e5",
+  "study": "lightgbm-tuning",
+  "variant": "search-t40",
+  "date": "2026-12-22",
+  "started_utc": "2026-12-23T02:08:49+00:00",
+  "duration_s": 1,
+  "machine": "windows",
+  "config_path": null,
+  "experiment": "lightgbm-tuning",
+  "git_head_at_export": "f9e1f59",
+  "notes": "search-t40 re-scored with 5 fresh seeds. Valid only.",
+  "metrics": {
+    "folds.IC": 0.071187,
+    "folds.IC.std": 0.000702,
+    "folds.Rank IC": 0.07328,
+    "folds.Rank IC.std": 0.001175,
+    "trees": 69.6,
+    "valid.IC": 0.071686,
+    "valid.IC.std": 0.00115,
+    "valid.Rank IC": 0.069602,
+    "valid.Rank IC.std": 0.001934
+  },
+  "params": {
+    "colsample_bytree": "0.947",
+    "lambda_l1": "50.36",
+    "lambda_l2": "2.67",
+    "learning_rate": "0.0676",
+    "max_depth": "8",
+    "min_child_samples": "1241",
+    "model": "lightgbm",
+    "num_leaves": "44",
+    "seeds": "1 2 3 4 5",
+    "subsample": "0.842"
+  },
+  "config_summary": null,
+  "curve_file": null
+}

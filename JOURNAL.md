@@ -8,7 +8,7 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
 
 <!-- Rewrite at the end of every session: which machine, when, and anything left half-done. -->
 - Last session: **windows**, 2026-12-22.
-- Unfinished work: LightGBM tuning is about to start on windows (new study `lightgbm-tuning`).
+- Unfinished work: none in `lightgbm-tuning` (done).
 - **Mac, once, after pulling:** the study `learn-gbdt-from-scratch` was removed on purpose. Delete its local MLflow
   runs too, or `tools/log_runs.py` will export them again:
   `uv run python -c "import qlab; from mlflow import MlflowClient as C; c = C(tracking_uri=qlab.MLFLOW_URI); e = c.get_experiment_by_name('learn-gbdt-from-scratch'); e and c.delete_experiment(e.experiment_id)"`
@@ -21,17 +21,28 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
   copies (fingerprint in `datasets.json`), and both reproduce the baseline.
 - Layout: research lives in `studies/<slug>/` (one folder per question, one config per attempt),
   shared code in `src/qlab/`, tooling in `tools/`. Rules are in CLAUDE.md under "Where things go".
-- Studies: `baseline-lgbm-alpha158` (done, runs `e688117a` mac, `24ca9136` windows).
+- Studies: `baseline-lgbm-alpha158` (done, runs `e688117a` mac, `24ca9136` windows);
+  `lightgbm-tuning` (done, best settings in its `configs/slow-small-trees.yaml`, run `f4178870`).
 - Learning progress: plain-language guide to the baseline (`docs/how-the-baseline-works.md`), no concept notebooks yet.
 
 ## Next steps
 
-1. Study `lightgbm-tuning`: tune LightGBM with several seeds on **valid** years, then check the winner on test once.
+1. New study on the trading rules (how many stocks to hold, how many to swap per day), starting from `slow-small-trees`:
+   better ranking barely reached the returns. Choose on **valid** years; the test years are already used for tuning.
 2. Study `learn-returns-and-risk`: returns, volatility, Sharpe, drawdown on a few CSI300 stocks.
 3. Study `learn-signals-and-ic`: what a signal/factor is; IC / Rank IC by hand vs Qlib's numbers.
 4. Study `learn-backtest-mechanics`: walk through the baseline backtest (TopkDropout, costs, turnover).
 
 ---
+
+## 2026-12-22 · windows · LightGBM tuned
+
+- `lightgbm-tuning`: 40 random settings on two validation periods, top 5 confirmed with 5 new seeds, one test.
+- `slow-small-trees` (learning rate 0.038, 29 leaves) against the baseline settings on test, 5 seeds each:
+  IC 0.0547 vs 0.0457 (5 of 5 seeds), excess return 11.5% vs 10.2% per year and IR 1.36 vs 1.16 (4 of 5 seeds, within noise).
+- Lower learning rate is what helps; the other settings matter little.
+- Memory: Qlib starts one data-loading process per core. Scripts that run backtests in parallel need
+  `qlab.init(kernels=1)`, or a 32 GB PC runs out of memory.
 
 ## 2026-12-22 · windows · Windows PC set up, baseline reproduced
 
