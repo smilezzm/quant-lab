@@ -1,0 +1,30 @@
+{
+  "id": "a1ed69ee",
+  "run_id": "a1ed69ee41464b859b8ede70ca441fda",
+  "study": "a-share-policy-search",
+  "variant": "sequence-large-finalist",
+  "date": "2026-12-22",
+  "started_utc": "2026-12-23T04:15:47+00:00",
+  "duration_s": 0,
+  "machine": "windows",
+  "config_path": null,
+  "experiment": "a-share-policy-search",
+  "git_head_at_export": "9d46b94",
+  "notes": "Lockbox 2021-2026: GRU reading 60-day price paths, 30 CSI300 stocks; trained on course-server",
+  "metrics": {
+    "1day.excess_return_with_cost.annualized_return": 0.138925,
+    "1day.excess_return_with_cost.information_ratio": 1.102223,
+    "1day.excess_return_with_cost.max_drawdown": -0.300395,
+    "return_per_year": 0.1353,
+    "sharpe": 0.8458,
+    "worst_drawdown": -0.2095
+  },
+  "params": {
+    "K": "30",
+    "every": "1",
+    "keep": "3.0",
+    "track": "large"
+  },
+  "config_summary": null,
+  "curve_file": "2026-12-22_a-share-policy-search__sequence-large-finalist_a1ed69ee.csv"
+}

@@ -1,0 +1,20 @@
+{
+  "all": {
+    "candidate": "trees+nets",
+    "score": "lgbm-all-h5+lgbm-all-h10+lgbm-all-h20+mlp-all-h5+mlp-all-h10+mlp-all-h20",
+    "rule": {
+      "K": 100,
+      "keep": 10.0,
+      "every": 1
+    }
+  },
+  "large": {
+    "candidate": "nets-800",
+    "score": "mlp-800-h10+mlp-800-h20",
+    "rule": {
+      "K": 20,
+      "keep": 3.0,
+      "every": 5
+    }
+  }
+}

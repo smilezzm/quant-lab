@@ -1,0 +1,19 @@
+# Commands used on the course-server (PY = python, run from the repo root with PYTHONPATH=src:studies/a-share-policy-search/scripts)
+# tabular round
+T="$PY -W ignore studies/a-share-policy-search/scripts/train.py"; export T; Y="--years 2013-2026"
+g(){ n=$1; shift; nice $T --name $n "$@" > logs/t_$n.log 2>&1; }; export -f g
+(CUDA_VISIBLE_DEVICES=9 OMP_NUM_THREADS=4 g ridge-all-h20 --model ridge --horizon 20 $Y; CUDA_VISIBLE_DEVICES=9 OMP_NUM_THREADS=2 g mlp-800-h20 --model mlp --horizon 20 --train-on csi800 --seeds 0 1 2 $Y) &
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=2 g mlp-all-h5 --model mlp --horizon 5 --seeds 0 1 2 $Y &
+CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=2 g mlp-all-h10 --model mlp --horizon 10 --seeds 0 1 2 $Y &
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=2 g mlp-all-h20 --model mlp --horizon 20 --seeds 0 1 2 $Y &
+CUDA_VISIBLE_DEVICES=8 OMP_NUM_THREADS=2 g mlp-800-h10 --model mlp --horizon 10 --train-on csi800 --seeds 0 1 2 $Y &
+printf '%s\n' "lgbm-300-a158-h1 --features alpha158 --train-on csi300 --horizon 1 --trees 100" "lgbm-all-h10 --horizon 10" "lgbm-all-h20 --horizon 20" "lgbm-all-h5 --horizon 5" "lgbm-800-h20 --train-on csi800 --horizon 20" "lgbm-800-h10 --train-on csi800 --horizon 10" | xargs -P 6 -I{} bash -c "OMP_NUM_THREADS=8 g {} --threads 8 $Y"
+wait; ls scratch/a-share-policy-search/pred
+$PY -W ignore studies/a-share-policy-search/scripts/finalists.py choose --tag tabular
+
+# sequence round
+export OMP_NUM_THREADS=2 S="$PY -W ignore studies/a-share-policy-search/scripts/train_seq.py"
+one(){ CUDA_VISIBLE_DEVICES=$1 nice $S --arch $2 --seeds $3 --years 2013-2026 > logs/s2_$2-$3.log 2>&1; }
+for i in 0 1 2 3 4 5; do one $i gru $i & done
+for i in 0 1 2 3; do one $((i+6)) transformer $i & done
+wait; ls scratch/a-share-policy-search/seq | wc -l

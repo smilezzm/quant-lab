@@ -22,5 +22,42 @@
       "last_modified": "Wed, 22 May 2024 06:30:16 GMT",
       "size": 196549189
     }
+  },
+  "cn_data_2026": {
+    "path": "data/cn_data_2026",
+    "description": "China A-share daily prices in Qlib format, 2000 to 2026-12-21, delisted stocks included (investment_data release 2026-12-21)",
+    "get": "uv run python studies/a-share-policy-search/scripts/get_data.py",
+    "source": "https://github.com/chenditc/investment_data/releases/download/2026-12-21/qlib_bin.tar.gz",
+    "recorded": "2026-12-22",
+    "recorded_on": "windows",
+    "fingerprint": {
+      "sha256": "ff14b96875fc105de8750192fc7a9fe5dfb3353de763a01a88601914fe2e7dfb",
+      "files": 61838,
+      "bytes": 733925596,
+      "calendar": [
+        "2000-01-04",
+        "2026-12-21"
+      ],
+      "trading_days": 6535,
+      "instruments_all": 6183
+    },
+    "source_version": {
+      "etag": "\"0x8DF5F48308FFAD0\"",
+      "last_modified": "Mon, 21 Dec 2026 09:52:56 GMT",
+      "size": 576237804
+    }
+  },
+  "cn_fundamentals_2026": {
+    "path": "data/cn_fundamentals_2026",
+    "description": "Share-count history (gbbq, Hugging Face), turnover of delisted stocks and dated ST lists (DoltHub investment_data)",
+    "get": "uv run python studies/a-share-policy-search/scripts/get_data.py",
+    "source": null,
+    "recorded": "2026-12-22",
+    "recorded_on": "windows",
+    "fingerprint": {
+      "sha256": "b30480d443ea73a3d2a6e8552883128bee398c9fbda4a4d9cca767b40a9c8dcc",
+      "files": 3,
+      "bytes": 3901224
+    }
   }
 }

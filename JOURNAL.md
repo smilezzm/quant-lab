@@ -8,7 +8,10 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
 
 <!-- Rewrite at the end of every session: which machine, when, and anything left half-done. -->
 - Last session: **windows**, 2026-12-22.
-- Unfinished work: none in `lightgbm-tuning` (done).
+- Unfinished work: none in `lightgbm-tuning` (done). None in `a-share-policy-search` (done).
+- `a-share-policy-search` needs two new datasets on the other PC (`cn_data_2026`, `cn_fundamentals_2026`), but only to
+  re-run it: `uv run python studies/a-share-policy-search/scripts/get_data.py`. Its models were trained on the user's
+  course-server; the results are in the study's `results/` folder.
 - **Mac, once, after pulling:** the study `learn-gbdt-from-scratch` was removed on purpose. Delete its local MLflow
   runs too, or `tools/log_runs.py` will export them again:
   `uv run python -c "import qlab; from mlflow import MlflowClient as C; c = C(tracking_uri=qlab.MLFLOW_URI); e = c.get_experiment_by_name('learn-gbdt-from-scratch'); e and c.delete_experiment(e.experiment_id)"`
@@ -23,17 +26,35 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
   shared code in `src/qlab/`, tooling in `tools/`. Rules are in CLAUDE.md under "Where things go".
 - Studies: `baseline-lgbm-alpha158` (done, runs `e688117a` mac, `24ca9136` windows);
   `lightgbm-tuning` (done, best settings in its `configs/slow-small-trees.yaml`, run `f4178870`).
+- `a-share-policy-search`: done. Test 2021-2026 after costs: large caps (GRU, 30 CSI300 stocks) 13.5% a year with a -21% worst drawdown,
+  all market (trees + nets, 100 stocks) 23.3% with -46%; CSI300 -1.6%, baseline recipe -0.4%. Runs `a1ed69ee`, `880dbc21`.
 - Learning progress: plain-language guide to the baseline (`docs/how-the-baseline-works.md`), no concept notebooks yet.
 
 ## Next steps
 
-1. New study on the trading rules (how many stocks to hold, how many to swap per day), starting from `slow-small-trees`:
-   better ranking barely reached the returns. Choose on **valid** years; the test years are already used for tuning.
-2. Study `learn-returns-and-risk`: returns, volatility, Sharpe, drawdown on a few CSI300 stocks.
-3. Study `learn-signals-and-ic`: what a signal/factor is; IC / Rank IC by hand vs Qlib's numbers.
-4. Study `learn-backtest-mechanics`: walk through the baseline backtest (TopkDropout, costs, turnover).
+1. `a-share-policy-search`: freeze both recipes and record their picks from now on (paper trading). 2021-2026 is
+   used up as a test, so only new days can tell us more.
+2. New study on the trading rules for CSI300, starting from `slow-small-trees`: better ranking barely reached the returns.
+   In `a-share-policy-search` no trading rule stood out for CSI300 stocks. Choose on **valid** years.
+3. Study `learn-returns-and-risk`: returns, volatility, Sharpe, drawdown on a few CSI300 stocks.
+4. Study `learn-signals-and-ic`: what a signal/factor is; IC / Rank IC by hand vs Qlib's numbers.
+5. Study `learn-backtest-mechanics`: walk through the baseline backtest (TopkDropout, costs, turnover).
 
 ---
+
+## 2026-12-22 · windows · Policy search on 2013-2026 data
+
+- New study `a-share-policy-search`: new data to 2026-12-21 with delisted companies, own trading simulator with A-share
+  rules and costs, yearly re-trained models, chosen on 2013-2020, tested once on 2021-2026.
+- Large caps, after costs: a GRU reading 60 days of prices made 13.5% a year against -1.6% for the CSI300 (IR 1.11, worst
+  drawdown -21%). Run `a1ed69ee`. The best large-cap recipe without it: 7.8% (IR 0.70).
+- All market: trees + nets made 23.3% against 7.1% for the average stock (IR 1.21, worst drawdown -46%). Run `880dbc21`.
+- Baseline recipe re-trained every year: -0.4% (IR 0.15).
+- Both winners were weaker in 2024-2026 than in 2021-2023. No live or paper trading yet.
+- First results (45% a year above the market) were thrown away: missing company sizes revealed which companies would be
+  delisted later. Now guarded by a coverage check in `features.py`.
+- Copying to the course-server: use `scp` and compare checksums. A redirect through `ssh` cut files at 100 KB.
+- BaoStock blocked the course-server's address after too many parallel downloads. Do not use it for bulk downloads.
 
 ## 2026-12-22 · windows · LightGBM tuned
 

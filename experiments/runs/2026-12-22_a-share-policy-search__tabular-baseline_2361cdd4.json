@@ -1,0 +1,27 @@
+{
+  "id": "2361cdd4",
+  "run_id": "2361cdd43fb64b74a0b0da7fc3637ef6",
+  "study": "a-share-policy-search",
+  "variant": "tabular-baseline",
+  "date": "2026-12-22",
+  "started_utc": "2026-12-23T03:45:06+00:00",
+  "duration_s": 0,
+  "machine": "windows",
+  "config_path": null,
+  "experiment": "a-share-policy-search",
+  "git_head_at_export": "9d46b94",
+  "notes": "Lockbox 2021-2026, trained on course-server; metrics are test-period, after costs",
+  "metrics": {
+    "1day.excess_return_with_cost.annualized_return": 0.012913,
+    "1day.excess_return_with_cost.information_ratio": 0.147523,
+    "1day.excess_return_with_cost.max_drawdown": -0.279631,
+    "return_per_year": -0.004105,
+    "sharpe": 0.06855,
+    "worst_drawdown": -0.4134
+  },
+  "params": {
+    "track": "large"
+  },
+  "config_summary": null,
+  "curve_file": "2026-12-22_a-share-policy-search__tabular-baseline_2361cdd4.csv"
+}

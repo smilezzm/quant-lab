@@ -1,0 +1,62 @@
+"""Put the lockbox results into the project's run log (MLflow), one run per policy.
+
+    uv run python studies/a-share-policy-search/scripts/record_results.py --tag tabular
+    uv run python tools/log_runs.py --note "..."
+
+The models are trained on the course-server, so this PC only sees the small files in results/.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+
+import pandas as pd
+from common import RESULTS
+from qlib.workflow import R
+
+import qlab
+
+BENCH = {"large": "csi300", "all": "average stock"}
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--tag", required=True)
+    p.add_argument("--policies", nargs="+", help="only these (default: all), e.g. 'large finalist'")
+    a = p.parse_args()
+    tag = a.tag
+    table = pd.read_csv(RESULTS / f"lockbox-{tag}.csv")
+    daily = pd.read_csv(RESULTS / f"lockbox-{tag}-daily.csv", index_col=0, parse_dates=True)
+    decision = json.loads((RESULTS / f"decision-{tag}.json").read_text(encoding="utf-8"))
+    qlab.init()
+    for _, row in table[(table["setup"] == "base") & (table["track"] != "-")].iterrows():
+        if a.policies and row["policy"] not in a.policies:
+            continue
+        ret, bench = daily[f"{row['policy']}|base"], daily[BENCH[row["track"]]]
+        # Same definitions as the other studies: excess returns are added up, not compounded.
+        x = ret - bench
+        path = x.cumsum()
+        key = "1day.excess_return_with_cost."
+        # "return" is already net of costs, so the cost column is zero.
+        report = pd.DataFrame({"return": ret, "bench": bench, "cost": 0.0, "turnover": 0.0})
+        name = f"{tag}-{row['policy']}".replace(" ", "-")
+        with R.start(experiment_name="a-share-policy-search", recorder_name=name):
+            rule = decision[row["track"]]["rule"] if row["policy"].endswith("finalist") else {}
+            R.log_params(track=row["track"], **rule)
+            R.log_metrics(
+                **{
+                    key + "annualized_return": float(x.mean() * 238),
+                    key + "information_ratio": float(x.mean() / x.std() * 238**0.5),
+                    key + "max_drawdown": float((path - path.cummax()).min()),
+                    "sharpe": float(row["sharpe"]),
+                    "return_per_year": float(row["ann"]),
+                    "worst_drawdown": float(row["max_dd"]),
+                }
+            )
+            R.save_objects(artifact_path="portfolio_analysis", **{"report_normal_1day.pkl": report})
+        print("recorded", name)
+
+
+if __name__ == "__main__":
+    main()
