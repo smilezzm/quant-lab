@@ -284,13 +284,17 @@ def fmt(v, kind="num"):
         return "–"
     if kind == "pct":
         return f"{v * 100:.1f}%"
+    if kind == "num4":
+        return f"{v:.4f}"
     return f"{v:.3f}"
 
 
 TABLE_COLS = [
-    ("IC", "IC", "num"),
-    ("Rank IC", "Rank IC", "num"),
-    ("Rank ICIR", "Rank ICIR", "num"),
+    ("Valid IC", "valid.IC", "num4"),
+    ("Valid Rank IC", "valid.Rank IC", "num4"),
+    ("Test IC", "IC", "num"),
+    ("Test Rank IC", "Rank IC", "num"),
+    ("Test Rank ICIR", "Rank ICIR", "num"),
     ("Excess ann. (cost)", "1day.excess_return_with_cost.annualized_return", "pct"),
     ("IR (cost)", "1day.excess_return_with_cost.information_ratio", "num"),
     ("Max DD (cost)", "1day.excess_return_with_cost.max_drawdown", "pct"),
@@ -428,8 +432,9 @@ def build_markdown(studies: list[dict], charts: dict[str, Path]) -> None:
         "---",
         "",
         (
-            "**Reading the columns.** All metrics are on each config's **test** segment; choose "
-            "between variants on the valid segment, not by these numbers. IC = daily correlation between predicted and next-period "
+            "**Reading the columns.** Valid IC / Valid Rank IC are on the **valid** segment (averaged over "
+            "seeds if there are several): use them to choose between variants. All other metrics are on "
+            "the **test** segment: a final check, not for choosing. IC = daily correlation between predicted and next-period "
             "returns (Rank IC uses ranks); Rank ICIR = mean / std of daily Rank IC. Excess = "
             "portfolio minus benchmark return, annualized; IR = excess return / its volatility; "
             'Max DD = worst peak-to-trough of the cumulative excess return. "(cost)" = after '
