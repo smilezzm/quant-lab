@@ -25,3 +25,6 @@ $PY $S/round3.py designs --jobs 20             # 2 random starts each
 # cross and recent: seeds 0-5, years 2013-2026, and 2027-2027 with --freeze (train.py and train_seq.py too)
 $PY $S/round3.py choose --jobs 20 && $PY $S/checks.py round3 && $PY $S/checks.py restart && $PY $S/reliability.py choose
 $PY $S/round3.py look --seeds 0 1 2 3 4 5 --jobs 14 && $PY $S/reliability.py look && $PY $S/reliability.py compare
+
+# paper trading: cron line of the server account
+17 */2 * * * "$HOME/quant-paper/run"

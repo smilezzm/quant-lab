@@ -17,13 +17,15 @@ Point-in-time rules (nothing may use information from the future):
 from __future__ import annotations
 
 import json
+import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
+from backup_days import extend
+from common import LIVE, RAW, SNAPSHOTS
 from common import PANEL as OUT
-from common import RAW
 
 import qlab
 
@@ -71,6 +73,17 @@ def build_prices(cal, first, stocks) -> dict[str, np.ndarray]:
     return P
 
 
+def snapshots(cal, stocks):
+    """Paper trading only: (first row it is known, columns, names, float shares) per saved day."""
+    col = {s: j for j, s in enumerate(stocks)}
+    for path in sorted(SNAPSHOTS.glob("*.csv")) if LIVE else []:
+        row = int(np.searchsorted(cal, path.stem))
+        if row < len(cal):  # else: prices of that day are not out yet
+            x = pd.read_csv(path, encoding="utf-8", keep_default_na=False)
+            x = x[x["stock"].isin(col)]
+            yield row, x["stock"].map(col).to_numpy(), x["name"], x["float_shares"].to_numpy(float)
+
+
 def build_size(cal, stocks, factor, close) -> dict[str, np.ndarray]:
     """Float market cap for every stock, plus raw prices and cash-dividend yields.
 
@@ -111,6 +124,13 @@ def build_size(cal, stocks, factor, close) -> dict[str, np.ndarray]:
     known = ffill(per)
     first = ffill(per[::-1])[::-1]  # before the first observation: use that one
     flt = np.where(np.isfinite(known), known, first) * grow
+    # The first snapshot also replaces the outdated counts since gbbq.parquet ends (2026-04), so
+    # that turnover does not jump. Those days lie before paper trading starts: nothing leaks.
+    begin = last + 1
+    for row, j, _names, shares in snapshots(cal, stocks):
+        a = min(begin, row)
+        flt[a:, j] = shares * split[a:, j] / split[row, j]
+        begin = len(cal)
     raw_close = ffill(close / factor)
     # Smaller steps are rounding noise: cheap stocks' factors wobble by up to 0.15% almost daily.
     # Skipping them also skips real dividends below 0.3%, about 0.1% of yield a year.
@@ -155,6 +175,8 @@ def st_flags(cal, stocks, P) -> np.ndarray:
     # From 2026-07-06 ST stocks may move 10% a day, which blinds the guess: keep the last flags.
     a = np.searchsorted(days, "2026-07-06")
     st[a:] |= st[a - 1]
+    for row, j, names, _shares in snapshots(cal, stocks):  # names say it: "*ST...", "...delisting"
+        st[row:, j] = names.str.contains("ST|\u9000").to_numpy()
     return st
 
 
@@ -173,6 +195,12 @@ def main() -> None:
     print(len(cal), "days", len(stocks), "stocks", flush=True)
 
     P = build_prices(cal_all, first, stocks)
+    index = np.stack([read_bin(s, "close", len(cal_all))[first:] for s in INDEXES.values()], axis=1)
+    end = cal[-1]
+    added = [d for d in os.environ.get("POLICY_DAYS", "").split(",") if d and LIVE]
+    if added:  # paper trading, main source late: put the saved backup days behind it
+        cal, index = extend(cal, stocks, P, index, added)
+        inst.loc[inst["b"] == end, "b"] = cal[-1]
     for f, a in P.items():
         save(f, a)
     for f, a in build_size(cal, stocks, P["factor"], P["close"]).items():
@@ -183,11 +211,11 @@ def main() -> None:
     for name in INDEXES:
         m = np.zeros((len(cal), len(stocks)), dtype=bool)
         path = RAW / "instruments" / f"{name}.txt"
-        for s, a, b in pd.read_csv(path, sep="\t", header=None).itertuples(index=False):
+        for s, a, until in pd.read_csv(path, sep="\t", header=None).itertuples(index=False):
+            b = cal[-1] if until == end else until
             if s in col:
                 m[np.searchsorted(days, a) : np.searchsorted(days, b, side="right"), col[s]] = True
         save(f"in_{name}", m)
-    index = np.stack([read_bin(s, "close", len(cal_all))[first:] for s in INDEXES.values()], axis=1)
     save("index_close", index)
     first_day = np.searchsorted(days, inst["a"].to_numpy())
     listed_before = inst["a"].to_numpy() <= START

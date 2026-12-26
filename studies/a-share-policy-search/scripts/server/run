@@ -1,0 +1,11 @@
+#!/bin/bash
+# Started by cron every two hours. Does nothing unless there are new prices or an email is due.
+umask 077; me=$(id -un); cd ~/quant-paper; P=studies/a-share-policy-search/scripts
+export PYTHONPATH=$PWD/repo/src:$PWD/repo/$P PYTHONWARNINGS=ignore OMP_NUM_THREADS=4 NUMBA_NUM_THREADS=4
+# Large files that can be rebuilt. If the course's /data disk is ever unavailable: rebuild them in /tmp.
+export POLICY_BIG=/data/course-storage-20261201/$me/$me-llamafactory/quant-lab/live
+if ! { mkdir -p "$POLICY_BIG" && touch "$POLICY_BIG/.writable"; } 2>/dev/null; then
+  echo "$(date -u '+%F %H:%M UTC') cannot write to $POLICY_BIG, using /tmp instead" >> auto.log
+  export POLICY_BIG=/tmp/$me-quant-live
+fi
+exec nice -n 10 env/bin/python repo/$P/paper_auto.py >> auto.log 2>&1

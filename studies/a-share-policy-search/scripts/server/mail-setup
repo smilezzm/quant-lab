@@ -1,0 +1,5 @@
+#!/bin/bash
+# Connect your mailbox for the reports. You type the app password yourself; it stays on this server.
+cd ~/quant-paper; P=studies/a-share-policy-search/scripts
+export PYTHONPATH=$PWD/repo/src:$PWD/repo/$P PYTHONWARNINGS=ignore
+exec env/bin/python repo/$P/paper_mail.py "${1:-setup}"

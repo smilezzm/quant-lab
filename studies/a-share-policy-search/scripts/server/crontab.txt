@@ -1,0 +1,3 @@
+# Paper trading (pretend money): updates the accounts when new prices are out, emails a weekly report.
+# To stop it, delete the next line. Notes: quant-lab, studies/a-share-policy-search/README.md
+17 */2 * * * "$HOME/quant-paper/run"

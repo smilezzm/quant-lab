@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -16,11 +17,16 @@ RAW = qlab.ROOT / "data" / ("cn_data_live" if LIVE else "cn_data_2026")
 PANEL = qlab.ROOT / "data" / ("panel_live" if LIVE else "panel_2026")
 STUDY_WORK = qlab.ROOT / "scratch" / "a-share-policy-search"  # big rebuildable files
 WORK = STUDY_WORK.with_name("a-share-policy-live") if LIVE else STUDY_WORK
+if LIVE and os.environ.get("POLICY_BIG"):  # another disk for the big live files
+    RAW, PANEL, WORK = (Path(os.environ["POLICY_BIG"]) / n for n in ("prices", "panel", "work"))
+SNAPSHOTS = qlab.ROOT / "data" / "cn_snapshots_live"  # names and share counts, one file a day
+DAYS = qlab.ROOT / "data" / "cn_days_live"  # backup prices, one file a day
 RESULTS = qlab.STUDIES_DIR / "a-share-policy-search" / "results"
 
 CHOOSE = ("2013-01-01", "2020-12-31")
 LOCKBOX = ("2021-01-01", "2026-12-21")
-PAPER_START = "2026-12-22"  # first day with paper trading orders
+# First day with paper trading orders. POLICY_START: another day, for rehearsals only.
+PAPER_START = os.environ.get("POLICY_START", "2026-12-24")
 MIN_AMOUNT = 1e7  # CNY traded per day, 20-day average
 
 
