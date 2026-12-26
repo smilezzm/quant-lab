@@ -13,6 +13,9 @@ complete recipe, after costs.
 
 ## Result in short
 
+**For an account of 100,000 CNY see [small-account.md](small-account.md)** (round 5): 12 to 30 main board stocks, 22% a year after costs,
+worst drawdown -29%, IR 1.59. The recipes below were made for 10 million CNY and do badly at that size.
+
 On 2021-2026, after all costs (10 million CNY account). Every recipe was chosen on years before the ones it is judged on, but
 these years have been opened in every round, so read them as "probably", not "proven":
 
@@ -21,7 +24,7 @@ these years have been opened in every round, so read them as "probably", not "pr
 | **Large caps** (round 2, kept): 30 CSI300 stocks picked by a neural net that reads 60 days of prices (GRU) | **13.5%** | -1.6% (CSI300) | **-21%** | 1.11 | steadier, any size up to 100 million CNY |
 | **All market, round 4 (newest)**: like the next one, but its nets give recent years much more weight | **about 20%** | 7.1% (average stock) | **-35%** | **about 2.4** | accounts of 10 million CNY and more |
 | All market, steadier (round 3): about 290 stocks, weights set by a risk model | 16.9% | 7.1% (average stock) | -35% | 1.80 | accounts of 10 million CNY and more. **Not for small ones** |
-| All market, bolder (round 1): 100 stocks picked by trees + nets, mostly small companies | 23.3% | 7.1% (average stock) | -46% | 1.21 | small accounts, strong nerves |
+| All market, bolder (round 1): 100 stocks picked by trees + nets, mostly small companies | 23.3% | 7.1% (average stock) | -46% | 1.21 | 1 to 10 million CNY, strong nerves; below that see round 5 |
 | Baseline recipe of this project, re-trained the same way | -0.4% | -1.6% (CSI300) | -41% | 0.15 | |
 
 **Round 3** made the all-market recipe more reliable, not more profitable. **Round 4** asked whether recent years are used well
@@ -491,7 +494,8 @@ about three years. Do not tune anything on these days, or they stop being a fair
   lag: from June 2025 to June 2026 it fell 26% behind the index. Its IR was 1.8 in the first half and 0.6 in the second.
 - **The large-cap track was opened twice** (round 1: IR 0.70, round 2: IR 1.11). Round 2's candidates and rule were
   fixed before the first opening, but two tries still make one good result a bit more likely.
-- **The all-market recipe fits small accounts.** Return above the average stock: 16% a year with 1 million CNY, 15% with 10 million, 9% with 100 million.
+- **Round 1's all-market recipe fits accounts of 1 to 10 million CNY.** Return above the average stock: 16% a year with 1 million CNY, 15% with
+  10 million, 9% with 100 million. With 100,000 CNY and minimum fees only 3% is left; use [round 5](small-account.md) there.
 - **Trading a day late** costs little in both (15.1% to 12.5%, and 15.4% to 12.5%), so there is no need to rush orders.
 
 ## What this does not prove

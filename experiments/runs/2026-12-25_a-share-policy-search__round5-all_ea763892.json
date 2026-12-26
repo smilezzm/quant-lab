@@ -1,0 +1,29 @@
+{
+  "id": "ea763892",
+  "run_id": "ea763892c5dd450784e37309bf1e2743",
+  "study": "a-share-policy-search",
+  "variant": "round5-all",
+  "date": "2026-12-25",
+  "started_utc": "2026-12-26T03:37:09+00:00",
+  "duration_s": 0,
+  "machine": "mac",
+  "config_path": null,
+  "experiment": "a-share-policy-search",
+  "git_head_at_export": "1687a15",
+  "notes": "Round 5: account of 100,000 CNY, main board only, middle one of 30 lives; every year traded with the winner of the five years before",
+  "metrics": {
+    "1day.excess_return_with_cost.annualized_return": 0.132869,
+    "1day.excess_return_with_cost.information_ratio": 1.598979,
+    "1day.excess_return_with_cost.max_drawdown": -0.189956,
+    "return_per_year": 0.219188,
+    "sharpe": 1.032101,
+    "worst_drawdown": -0.320805
+  },
+  "params": {
+    "account": "100000",
+    "chosen": "every year with the five years before",
+    "track": "all"
+  },
+  "config_summary": null,
+  "curve_file": "2026-12-25_a-share-policy-search__round5-all_ea763892.csv"
+}

@@ -8,7 +8,10 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
 
 <!-- Rewrite at the end of every session: which machine, when, and anything left half-done. -->
 - Last session: **mac**, 2026-12-25.
-- Unfinished work: none. `a-share-policy-search` round 4 is finished, and its all-market recipe is the fifth paper trading account
+- Round 5 (`studies/a-share-policy-search/small-account.md`, account of 100,000 CNY) is finished. Its recipe for 2027 is **not** in paper
+  trading yet: that needs the user's OK. It only uses models that are already frozen there (`fresh2` nets, round 1's trees + nets), but the
+  trading rule lives in `scripts/small.py`, which is not on the paper trading copy.
+- Other unfinished work: none. `a-share-policy-search` round 4 is finished, and its all-market recipe is the fifth paper trading account
   (first orders 2026-12-29). To check: Monday's email (2026-12-28) should list its first orders, Tuesday's its first result.
 - **Paper trading runs by itself** on the course-server (`~/quant-paper`, cron every two hours) and sends an email for every trading day and a summary every Saturday.
   How to look, stop or change it: the table in the study README, "How to run it again". Now and then copy
@@ -40,12 +43,15 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
   drawdown -21%, IR 1.11; all market, new (own-move nets + risk model, about 290 stocks) 16.9%, -35%, IR 1.80, but only for accounts of
   10 million CNY and more; **newest (round 4: the same idea, recent years count much more) about 20%, -35%, IR about 2.4**;
   all market, old (trees + nets, 100 stocks) 23.3%, -46%, IR 1.21. CSI300 -1.6%. Runs `a1ed69ee`, `5b78a192`, `88cb8b7f`, `880dbc21`.
+- **Small account (100,000 CNY, main board only), round 5:** 22% a year after costs in 2021-2026 against 6.7% for the average stock, worst
+  drawdown -29%, IR 1.59, each year traded with a recipe chosen before it. Recipe for 2027: 12 stocks, `fresh2` + round 1, checked daily,
+  sold when out of the best 35%. Large caps: round 2's GRU stays. Runs `ea763892`, `12c3ede4`.
 - Learning progress: plain-language guide to the baseline (`docs/how-the-baseline-works.md`), no concept notebooks yet.
 
 ## Next steps
 
 1. `a-share-policy-search`: read the reports; compare the pretend accounts after some months. No more tuning on 2021-2026: after four
-   rounds only new days can tell more. Still missing: a good recipe for small accounts (fewer, larger orders).
+   rounds only new days can tell more. Decide whether round 5's small account joins as the sixth pretend account.
 2. New study on the trading rules for CSI300, starting from `slow-small-trees`: better ranking barely reached the returns.
    In `a-share-policy-search` no trading rule stood out for CSI300 stocks. Choose on **valid** years.
 3. Study `learn-returns-and-risk`: returns, volatility, Sharpe, drawdown on a few CSI300 stocks.
@@ -53,6 +59,20 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
 5. Study `learn-backtest-mechanics`: walk through the baseline backtest (TopkDropout, costs, turnover).
 
 ---
+
+## 2026-12-25 · mac · Policy search, round 5: an account of 100,000 CNY
+
+- Question (from the user): the recipes were made for 10 million CNY; what is best with only 100,000? Rules and verdict written first.
+- What changes: main board only (ChiNext asks for 100,000 CNY on average over 20 days and two years of experience, STAR for 500,000), 5 CNY
+  minimum fee per order, lots of 100 shares, 5 to 30 stocks at most. New simulator `scripts/small.py`; a second plain one agrees with it.
+- Against luck, every recipe is traded in 30 parallel lives, each with a different fifth of all stocks hidden. Five new kinds of models trained.
+- **All main board stocks pass:** 22% a year against 6.7% for the average stock, IR 1.59, worst drawdown -29%, all 30 lives ahead, +8.5
+  points with double costs. The old scores chosen the same way: IR 1.03; round 1's recipe as it was: 0.38. Run `ea763892`.
+- **Large caps fail:** IR 0.67 against 0.78 for round 2's GRU at this size. Run `12c3ede4`.
+- Lessons: patience pays (sell only when a stock leaves the best third); slower targets (`slow2`, 10 to 40 days) are the best new idea; plain
+  return targets, market brakes and splitting the money in two do not help. Below 50,000 CNY the minimum fee eats the gain.
+- The recipe for 2027 shows 42% a year in hindsight. That is the glow of having been chosen; expect about 14 points above the average stock.
+- Paper trading looked at, not changed: running well, two days recorded, all four accounts within about 3 points of their benchmarks.
 
 ## 2026-12-25 · mac · Policy search, round 4: recent years count more
 

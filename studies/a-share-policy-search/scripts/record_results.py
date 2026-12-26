@@ -4,6 +4,7 @@
     uv run python studies/a-share-policy-search/scripts/record_results.py --tag round3 \
         --policies "all round 3" "large round 3"
     uv run python studies/a-share-policy-search/scripts/record_results.py --tag round4
+    uv run python studies/a-share-policy-search/scripts/record_results.py --tag round5
     uv run python tools/log_runs.py --note "..."
 
 The models are trained on the course-server, so this PC only sees the small files in results/.
@@ -35,14 +36,36 @@ def round4() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     return table, daily.join(old[list(BENCH.values())]), {t: how for t in BENCH}
 
 
+def round5() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """The small account: the middle one of its 30 lives. Its benchmark: main board stocks only."""
+    daily = pd.read_csv(RESULTS / "round5-daily.csv", index_col=0, parse_dates=True)
+    lines, out = [], {}
+    for track, bench in BENCH.items():
+        r = daily[f"{track} middle"]
+        nav = (1 + r).cumprod()
+        lines.append(
+            {
+                "track": track,
+                "setup": "base",
+                "policy": f"{track} round 5",
+                "ann": nav.iloc[-1] ** (242 / len(r)) - 1,
+                "sharpe": r.mean() / r.std() * 242**0.5,
+                "max_dd": (nav / nav.cummax().clip(lower=1) - 1).min(),
+            }
+        )
+        out |= {f"{track} round 5|base": r, bench: daily[f"{track} benchmark"]}
+    how = {"rule": {"account": 100000, "chosen": "every year with the five years before"}}
+    return pd.DataFrame(lines), pd.DataFrame(out), {t: how for t in BENCH}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--tag", required=True)
     p.add_argument("--policies", nargs="+", help="only these (default: all), e.g. 'large finalist'")
     a = p.parse_args()
     tag = a.tag
-    if tag == "round4":
-        table, daily, decision = round4()
+    if tag in ("round4", "round5"):
+        table, daily, decision = round4() if tag == "round4" else round5()
     else:
         kind = "look" if tag == "round3" else "lockbox"  # no longer unseen in round 3
         table = pd.read_csv(RESULTS / f"{kind}-{tag}.csv")
@@ -60,10 +83,10 @@ def main() -> None:
         key = "1day.excess_return_with_cost."
         # "return" is already net of costs, so the cost column is zero.
         report = pd.DataFrame({"return": ret, "bench": bench, "cost": 0.0, "turnover": 0.0})
-        words = row["policy"].removesuffix(" round 3").removesuffix(" round 4")
+        words = row["policy"].partition(" round ")[0]
         name = f"{tag}-{words}".replace(" ", "-")
         with R.start(experiment_name="a-share-policy-search", recorder_name=name):
-            final = row["policy"].endswith(("finalist", "round 3", "round 4"))
+            final = row["policy"].endswith(("finalist", "round 3", "round 4", "round 5"))
             rule = decision[row["track"]]["rule"] if final else {}
             R.log_params(track=row["track"], **rule)
             R.log_metrics(

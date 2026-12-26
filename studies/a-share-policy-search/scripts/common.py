@@ -82,6 +82,11 @@ def price_limit() -> np.ndarray:
     return lim
 
 
+def main_board() -> np.ndarray:
+    """True for the stocks everybody may buy; the other boards ask for experience and money."""
+    return np.array([s[2:4] in ("60", "00") for s in meta()["stocks"]])
+
+
 def forward_return(h: int) -> np.ndarray:
     """Return from tomorrow's VWAP to the VWAP h days later.
 

@@ -10,6 +10,7 @@ Differences from train_seq.py (round 2):
   * after training on all stocks, a copy trains briefly on CSI800 members only ("large" score)
 Same walk-forward rules: re-trained every year, the last 22 days before each year are left out.
 Round 4 adds: --last-years, --tune-years, --twice, --stop, --length, --horizons, --state, --top.
+Round 5 adds: --only-main (learn from main board stocks only; all stocks still get a score).
 Saved per year: scratch/.../net/<name>-<all|large>-s<seed>-<year>.npy, and with --freeze the weights.
 """
 
@@ -21,7 +22,7 @@ import time
 
 import numpy as np
 import torch
-from common import WORK, days, forward_return, load
+from common import WORK, days, forward_return, load, main_board
 from market_state import market_state
 from torch import nn
 from train import day_edges, rank_target
@@ -100,6 +101,7 @@ def main() -> None:
     p.add_argument("--horizons", type=int, nargs=3, default=HORIZONS)
     p.add_argument("--state", action="store_true", help="show it the state of the market")
     p.add_argument("--top", action="store_true", help="extra reward for the best-scored stocks")
+    p.add_argument("--only-main", action="store_true", help="learn from main board stocks only")
     a = p.parse_args()
     a.cross |= a.state
 
@@ -115,6 +117,8 @@ def main() -> None:
         y = np.stack([np.load(WORK / f"own-h{h}.npy") for h in a.horizons], 1)
     Y = torch.tensor(y, device=DEV)
     big = torch.tensor((load("in_csi300") | load("in_csi500"))[t, j], device=DEV)
+    if a.only_main:
+        Y[torch.tensor(~main_board()[j], device=DEV)] = torch.nan
     X = torch.nan_to_num_(torch.tensor(np.load(WORK / "X.npy"), device=DEV))
     C = channels()
     J = torch.tensor(j.astype(np.int64), device=DEV)

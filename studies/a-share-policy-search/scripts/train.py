@@ -43,7 +43,26 @@ def day_edges(t: np.ndarray, T: int):
     return a[keep], b[keep]
 
 
-def fit_lgbm(X, y, seed, a):
+def recent_first(t: np.ndarray, half_life: float, max_rows: int, seed: int):
+    """Which rows to learn from, and their weights: recent days are kept, old ones thinned out.
+
+    A day's total weight halves every `half_life` years, however many of its rows are kept.
+    """
+    want = 0.5 ** ((t.max() - t) / (242 * half_life))
+    low, high = 0.0, 1e9  # chance to be kept = min(1, c x weight); find c for max_rows rows
+    for _ in range(80):
+        c = (low + high) / 2
+        if np.minimum(1, c * want).sum() > max_rows:
+            high = c
+        else:
+            low = c
+    chance = np.minimum(1, low * want)
+    keep = np.random.default_rng(seed).random(len(t)) < chance
+    w = want[keep] / chance[keep]
+    return np.flatnonzero(keep), (w / w.mean()).astype(np.float32)
+
+
+def fit_lgbm(X, y, seed, a, weight=None):
     import lightgbm as lgb
 
     params = {
@@ -52,7 +71,8 @@ def fit_lgbm(X, y, seed, a):
         "bagging_freq": 1, "lambda_l2": 10.0, "seed": seed, "num_threads": a.threads,
         "verbosity": -1, "force_col_wise": True,
     }  # fmt: skip
-    model = lgb.train(params, lgb.Dataset(X, y, params={"max_bin": 63}), num_boost_round=a.trees)
+    data = lgb.Dataset(X, y, weight=weight, params={"max_bin": 63})
+    model = lgb.train(params, data, num_boost_round=a.trees)
     if a.keep:
         a.keep.with_suffix(".txt").write_text(
             model.model_to_string(), encoding="utf-8", newline="\n"
@@ -133,8 +153,13 @@ def main() -> None:
     p.add_argument("--threads", type=int, default=12)
     p.add_argument("--epochs", type=int, default=6)
     p.add_argument("--max-rows", type=int, default=1_500_000)
+    p.add_argument(
+        "--half-life", type=float, default=0, help="years, lgbm only; 0 = days are equal"
+    )
     p.add_argument("--freeze", action="store_true", help="save the models for paper.py")
     a = p.parse_args()
+    if a.half_life and a.model != "lgbm":
+        p.error("--half-life works with lgbm only")
 
     start = time.time()
     cols = json.loads((WORK / "columns.json").read_text(encoding="utf-8"))
@@ -169,10 +194,13 @@ def main() -> None:
             a.keep = WORK / "frozen" / f"{a.name}-s{seed}" if a.freeze else None
             if a.keep:
                 a.keep.parent.mkdir(exist_ok=True)
-            pick = fit[t[fit] % step == seed % step]
+            pick, weight = fit[t[fit] % step == seed % step], None
+            if a.half_life:
+                some, weight = recent_first(t[fit], a.half_life, a.max_rows, seed)
+                pick = fit[some]
             Xf, yf = np.asarray(X[pick][:, use]), y[pick]
             if a.model == "lgbm":
-                f = fit_lgbm(Xf.astype(np.float32), yf, seed, a)
+                f = fit_lgbm(Xf.astype(np.float32), yf, seed, a, weight)
                 s = f(Q.astype(np.float32))
             elif a.model == "ridge":
                 s = fit_ridge(Xf, yf, seed, a)(Q)
