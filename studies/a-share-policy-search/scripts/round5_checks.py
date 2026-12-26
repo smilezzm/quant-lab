@@ -16,7 +16,7 @@ import pandas as pd
 import round5 as r5
 from backtest import stats
 from common import LOCKBOX, RESULTS, days, load, meta, price_limit
-from small import SmallCosts, SmallRule
+from small import SmallCosts, SmallRule, ranking
 
 
 def plain(track: str, score: np.ndarray, rule: SmallRule, start: str, end: str) -> pd.Series:
@@ -40,7 +40,8 @@ def plain(track: str, score: np.ndarray, rule: SmallRule, start: str, end: str) 
         cash, own = cash * size, {j: n * size for j, n in own.items()}
         rank = pd.Series(np.where(ok[t - 1], score[t - 1], np.nan)).dropna()
         rank = rank.sort_values(ascending=False, kind="stable")
-        place = {j: (i + 0.5) / len(rank) for i, j in enumerate(rank.index)}
+        # rounded as in the simulator: a stock can sit exactly on the selling line
+        place = {j: float(np.float32((i + 0.5) / len(rank))) for i, j in enumerate(rank.index)}
         for j in list(own):
             cash -= c.dividend_tax * dividend[t, j] * own[j] * full[t - 1, j]
             if last[j] < len(D) - 5 and t > last[j]:
@@ -92,7 +93,7 @@ def plain(track: str, score: np.ndarray, rule: SmallRule, start: str, end: str) 
 
 
 def replay() -> None:
-    from round3 import blend
+    from round3 import member
 
     r5.warm()
     for track, name, rule, start, end in (
@@ -100,7 +101,7 @@ def replay() -> None:
         ("all", "recent", SmallRule(20, 0.1, 5), "2023-06-01", "2024-05-31"),
         ("large", "gru", SmallRule(8, 0.3, 1), "2019-01-02", "2019-12-31"),
     ):
-        mine = plain(track, blend(r5.candidates(track)[name], track), rule, start, end)
+        mine = plain(track, ranking(r5.candidates(track)[name], member(track)), rule, start, end)
         sim, _, _ = r5.run_life(track, r5.table(track, name), rule, -1, (start, end))
         gap = (mine - sim["ret"]).abs().max()
         print(

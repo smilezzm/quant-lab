@@ -30,17 +30,25 @@ OUT = RESULTS / "paper"
 SETTINGS = Path.home() / ".config" / "quant-paper-mail.json"
 SERVER = "smtphz.qiye.163.com:994"  # the university's official server for student mailboxes
 ACCOUNT = 1e7  # CNY, as in the simulator
+SMALL = "small"  # round 5's account
+SMALL_ACCOUNT = 1e5
 NAMES = {
     "all round 3": "All market, steadier",
     "all old": "All market, bolder",
     "all round 4": "All market, round 4",
     "large old": "Large caps",
     "large round 3": "Large caps, new recipe (only for comparison)",
+    SMALL: "Small account of 100,000 CNY",
 }
 
 
 def growth(x: pd.Series) -> float:
     return float((1 + x).prod() - 1)
+
+
+def size_of(policy: pd.Series) -> pd.Series:
+    """CNY in each row's account."""
+    return (policy == SMALL).map({True: SMALL_ACCOUNT, False: ACCOUNT}).astype(float)
 
 
 def newcomers(h: pd.DataFrame) -> list[str]:
@@ -82,8 +90,10 @@ def orders() -> tuple[str, pd.DataFrame] | None:
     extra = path.with_name(path.name.replace("weights", "scores"))
     if extra.exists():
         x = x.merge(pd.read_csv(extra), on=["policy", "stock"], how="left")
-    move = (x["target"] - x["now"]) * ACCOUNT
-    move = move.where((move.abs() > 4000) | (x["target"] == 0), 0.0)  # too small to trade
+    size = size_of(x["policy"])
+    move = (x["target"] - x["now"]) * size
+    least = 4000 * size / ACCOUNT  # smaller changes are not worth an order
+    move = move.where((move.abs() > least) | (x["target"] == 0), 0.0)
     out = pd.DataFrame({"account": x["policy"].map(NAMES), "stock": x["stock"]})
     out["name"] = x["stock"].map(names)
     if extra.exists():
@@ -155,9 +165,10 @@ def report() -> tuple[str, list[str], pd.DataFrame | None, list[str]]:
         if len(x) >= 60 and abs(gap.mean() / gap.std() * len(x) ** 0.5) > 2:
             clear.append(name)
     table = pd.DataFrame(rows).set_index("Account")
-    head = [
-        f"{len(rows)} pretend accounts of 10 million CNY each, {n} trading days, prices up to {until}."
-    ]
+    tiny = NAMES[SMALL] in table.index
+    what = f"{len(rows) - tiny} pretend accounts of 10 million CNY each"
+    what += " and one of 100,000 CNY" if tiny else ""
+    head = [f"{what}, {n} trading days, prices up to {until}."]
     head += newcomers(h)
     if clear:
         head.append(
@@ -187,7 +198,7 @@ def trades(dates: list[str]) -> pd.DataFrame:
     x = pd.concat([pd.read_csv(f) for f in files]) if files else pd.DataFrame(columns=names)
     out = pd.DataFrame({"date": x["date"], "account": x["policy"].map(NAMES), "stock": x["stock"]})
     out["name"] = x["stock"].map(company_names())
-    money = x["value"].astype(float) * ACCOUNT
+    money = x["value"].astype(float) * size_of(x["policy"])
     out["bought (+) or sold (-) CNY"] = money.round(0)
     out["about shares"] = (money / x["price"].astype(float)).round(0)
     out["price used"], out["closing price"] = x["price"].astype(float).round(3), x["close"]
@@ -254,10 +265,11 @@ def daily(since: str = "") -> EmailMessage:
         x = (
             x.sort_values("rank", kind="stable") if "rank" in x else x
         )  # equal sizes: best rank first
-        big = x.reindex(x[act].abs().sort_values(ascending=False, kind="stable").index[:5])
+        show = 40 if name == NAMES[SMALL] else 5  # all orders of the small account
+        big = x.reindex(x[act].abs().sort_values(ascending=False, kind="stable").index[:show])
         cols = [c for c in ("stock", "name", "rank", "last price", act) if c in big]
         line = f"{name}: buy {(x[act] > 0).sum()}, sell {(x[act] < 0).sum()} stocks."
-        line += " The largest orders:" if len(x) > 5 else ""
+        line += " The largest orders:" if len(x) > show else ""
         shown = None
         if len(x):
             shown = big[cols].assign(**{act: big[act].map("{:+,.0f}".format)})
@@ -281,6 +293,12 @@ def daily(since: str = "") -> EmailMessage:
             "share it. No rank means excluded, for example an ST stock. "
             "The steadier, the round 4 and the new large-cap account also weigh risk and trading "
             "cost, so they do not simply buy the best ranks."
+        )
+    if NAMES[SMALL] in set(book["account"]):
+        notes.append(
+            "The small account decides only on every fifth trading day, so most days have no orders. "
+            "It buys main board stocks in whole lots of 100 shares. Its ranks count only those stocks "
+            "and have no ties. If a stock cannot be bought, it takes the next one in its ranking."
         )
     notes.append("Simulation only. No real money, not advice on what to buy.")
     parts.append(("", notes, None))
@@ -316,10 +334,11 @@ def message() -> EmailMessage:
         page += table.reset_index().to_html(index=False, border=0, formatters=show)
         page = page.replace("<th>", '<th style="text-align:left;padding:4px 14px 4px 0">')
         page = page.replace("<td>", '<td style="padding:4px 14px 4px 0">')
-        text += (
-            "Large caps are compared with the CSI300 index, all market with the average stock.\n"
-        )
-        page += "<p>Large caps are compared with the CSI300 index, all market with the average stock.</p>"
+        what = "Large caps are compared with the CSI300 index, all market with the average stock"
+        if NAMES[SMALL] in table.index:
+            what += ", the small account with the average main board stock"
+        text += f"{what}.\n"
+        page += f"<p>{what}.</p>"
     m.set_content(text + "\n".join(foot) + "\n")
     page += "".join(f"<p>{html.escape(x)}</p>" for x in foot)
     m.add_alternative(f'<div style="font-family:sans-serif">{page}</div>', subtype="html")

@@ -52,7 +52,8 @@ HERE = Path(__file__).parent
 def policies() -> dict[str, dict]:
     """The round 3 finalists next to the old ones, so the change itself is tested too.
 
-    Then the recipe that round 4's rule chose for 2027 (all market only: large caps did not pass).
+    Then the recipe that round 4's rule chose for 2027 (all market only: large caps did not pass),
+    and round 5's for an account of 100,000 CNY.
     """
     out = {}
     text = (RESULTS / "decision-round3.json").read_text(encoding="utf-8")
@@ -66,6 +67,10 @@ def policies() -> dict[str, dict]:
     v = json.loads((RESULTS / "decision-round4.json").read_text(encoding="utf-8"))["all"]["2027"]
     net = f"net:{v['candidate']}-all"
     out["all round 4"] = {"track": "all", "groups": (net,), "rule": v["rule"]}
+    v = json.loads((RESULTS / "decision-round5.json").read_text(encoding="utf-8"))["all"]["2027"]
+    old = out["all old"]["groups"][0]  # round 1's score
+    parts = [old if x == "round 1" else f"net:{x}-all" for x in v["candidate"].split(" + ")]
+    out["small"] = {"track": "all", "groups": tuple(parts), "rule": v["rule"], "small": True}
     return out
 
 
@@ -120,6 +125,32 @@ def fills(r: pd.DataFrame, w: np.ndarray, M, share: pd.Series | None = None) -> 
     out["value"], out["close"] = value[i, j], M.raw[a + i, j]
     out["price"] = M.fill[a + i, j] / M.close[a + i, j] * M.raw[a + i, j]
     return out
+
+
+def small_account(v: dict, begin: str):
+    """Round 5's account of 100,000 CNY: main board only, whole lots, few stocks.
+
+    Returns scores, benchmark, daily results, holdings, and what it wants to own tomorrow.
+    """
+    from backtest import average_return
+    from common import main_board, universe
+    from round3 import member
+    from small import SmallMarket, SmallRule, centered_risk, live, prepare, ranking, with_tomorrow
+
+    ok = universe() & main_board()
+    z = np.where(ok, ranking(v["groups"], member("all")), np.nan)
+    today = SmallMarket()
+    M, ready = with_tomorrow(today), prepare(z, ok)
+    ready["n"] = np.append(ready["n"], ready["n"][-1])
+    risk = centered_risk((ok / np.maximum(ok.sum(1, keepdims=True), 1)).astype(np.float32), M)
+    r, ids, part = live(M, ready, risk, SmallRule(**v["rule"]), begin, M.days[-1])
+    w = np.zeros((len(r), len(M.gone)), dtype=np.float32)
+    i, q = np.nonzero(ids >= 0)
+    w[i, ids[i, q]] = part[i, q]
+    nav = np.r_[1.0, r["nav"]]
+    goal = w[-1].astype(np.float64) * nav[-1] / nav[-2]  # in shares of today's account
+    B = average_return(today, ok, begin, today.days[-1]) if len(r) > 1 else None
+    return z, B, r[:-1].copy(), w[:-1], goal
 
 
 def frozen_scores(part: str, X: np.ndarray, t: np.ndarray, j: np.ndarray, C) -> np.ndarray:
@@ -215,11 +246,18 @@ def main() -> None:
         if np.busday_offset(d[-1], 1) < np.datetime64(begin):
             print(f"{name}: no list yet, its first orders are for {begin}")
             continue
-        track, rule, z = v["track"], v["rule"], blend(v["groups"], v["track"])
+        track, rule = v["track"], v["rule"]
+        if v.get("small"):
+            z, average, r, w, goal = small_account(v, begin)
+        else:
+            z = blend(v["groups"], track)
         now = np.zeros(len(stocks))
         if d[-1] >= begin:
-            r, w = trade(v["groups"], track, rule, begin, d[-1])
-            r["bench"] = bench(track, begin, d[-1])
+            if v.get("small"):
+                r["bench"] = average
+            else:
+                r, w = trade(v["groups"], track, rule, begin, d[-1])
+                r["bench"] = bench(track, begin, d[-1])
             if v.get("brake"):
                 whole = pd.Series(0.0, index=calm.index)
                 whole.update(r["ret"])
@@ -228,7 +266,9 @@ def main() -> None:
             limit = brake_share(calm) if v.get("brake") else None
             done.append(fills(r, w, M, limit).assign(policy=name))
             now = w[-1].astype(np.float64)
-        if "K" in rule:  # old rule: keep what is still ranked well, refill from the top
+        if v.get("small"):
+            pass  # the simulator has already said what it wants
+        elif "K" in rule:  # old rule: keep what is still ranked well, refill from the top
             order = np.argsort(-np.where(np.isfinite(z[today]), z[today], -np.inf))
             rank = np.empty(len(order))
             rank[order] = np.arange(len(order))

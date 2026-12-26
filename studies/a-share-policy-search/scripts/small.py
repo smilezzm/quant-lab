@@ -15,12 +15,14 @@ know they exist) and its own weekday for decisions. Their spread shows how much 
 
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import dataclass, replace
 
 import numba as nb
 import numpy as np
 import pandas as pd
 from backtest import Market
+from evaluate import score_matrix
 from portfolio import risk_model
 from scipy.special import ndtri
 
@@ -51,6 +53,20 @@ class SmallCosts:
         return replace(
             self, fee=2 * self.fee, min_fee=2 * self.min_fee, slip=2 * self.slip, tick=2 * self.tick
         )
+
+
+def ranking(groups: tuple[str, ...], member: np.ndarray) -> np.ndarray:
+    """Average of several scores (groups count equally) without ties among the best stocks.
+
+    round3.blend caps the values at 2.5 for the risk model, so the best 0.6% of a day share one
+    value. That does not matter with 290 stocks, but it does with 12.
+    """
+    total = 0.0
+    for g in groups:
+        s = pd.DataFrame(np.where(member, score_matrix(g, member), np.nan))
+        n = np.maximum(s.notna().sum(axis=1).to_numpy(), 1)[:, None]
+        total = total + ndtri((s.rank(axis=1).to_numpy() - 0.5) / n)
+    return total.astype(np.float32)
 
 
 def prepare(score: np.ndarray, allowed: np.ndarray) -> dict:
@@ -237,3 +253,21 @@ def live(M, ready, risk, rule: SmallRule, start, end, costs=None, hidden=None, p
     )
     out["ret"] = out["nav"] / out["nav"].shift(1, fill_value=1.0) - 1
     return out, res[6], res[7]
+
+
+def with_tomorrow(M: SmallMarket) -> SmallMarket:
+    """The market plus one pretend day on which every price stays the same.
+
+    Trading that day too shows what the rule wants next (paper.py makes its order list this way).
+    """
+    out, last = copy(M), len(M.days) - 1
+    out.days = np.append(M.days, str(np.busday_offset(M.days[last], 1)))
+    for name in ("close", "vol", "amount", "traded", "stamp"):
+        a = getattr(M, name)
+        setattr(out, name, np.concatenate([a, a[last:]]))
+    for name, day in (("fill", M.close), ("price", M.raw)):  # today's closing price
+        setattr(out, name, np.concatenate([getattr(M, name), day[last:]]))
+    out.can_buy = np.concatenate([M.can_buy, M.traded[last:]])
+    out.can_sell = np.concatenate([M.can_sell, M.traded[last:]])
+    out.dividend = np.concatenate([M.dividend, np.zeros_like(M.dividend[last:])])
+    return out

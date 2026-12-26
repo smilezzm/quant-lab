@@ -10,7 +10,7 @@
   "config_path": null,
   "experiment": "a-share-policy-search",
   "git_head_at_export": "1687a15",
-  "notes": "Round 5: account of 100,000 CNY, main board only, middle one of 30 lives; every year traded with the winner of the five years before",
+  "notes": "SUPERSEDED (ties among the best scores were broken by stock code), see the corrected run. Round 5: account of 100,000 CNY, main board only, middle one of 30 lives; every year traded with the winner of the five years before",
   "metrics": {
     "1day.excess_return_with_cost.annualized_return": 0.132869,
     "1day.excess_return_with_cost.information_ratio": 1.598979,

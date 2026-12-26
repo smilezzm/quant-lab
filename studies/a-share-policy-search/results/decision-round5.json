@@ -2,30 +2,30 @@
   "all": {
     "by_year": {
       "2021": {
-        "candidate": "fresh2",
-        "rule": {
-          "K": 30,
-          "band": 0.35,
-          "every": 1,
-          "spread": 3.0
-        }
-      },
-      "2022": {
-        "candidate": "slow2",
-        "rule": {
-          "K": 30,
-          "band": 0.35,
-          "every": 1,
-          "spread": 10.0
-        }
-      },
-      "2023": {
         "candidate": "all new nets",
         "rule": {
           "K": 30,
           "band": 0.35,
           "every": 1,
           "spread": 10.0
+        }
+      },
+      "2022": {
+        "candidate": "slow2",
+        "rule": {
+          "K": 30,
+          "band": 0.1,
+          "every": 1,
+          "spread": 0.0
+        }
+      },
+      "2023": {
+        "candidate": "round 1",
+        "rule": {
+          "K": 20,
+          "band": 0.35,
+          "every": 1,
+          "spread": 0.0
         }
       },
       "2024": {
@@ -49,9 +49,9 @@
       "2026": {
         "candidate": "fresh2 + round 1",
         "rule": {
-          "K": 12,
+          "K": 30,
           "band": 0.35,
-          "every": 1,
+          "every": 5,
           "spread": 0.0
         }
       }
@@ -59,9 +59,9 @@
     "2027": {
       "candidate": "fresh2 + round 1",
       "rule": {
-        "K": 12,
+        "K": 30,
         "band": 0.35,
-        "every": 1,
+        "every": 5,
         "spread": 0.0
       }
     }
@@ -116,17 +116,17 @@
       "2026": {
         "candidate": "tune",
         "rule": {
-          "K": 8,
+          "K": 5,
           "band": 0.5,
           "every": 1,
-          "spread": 0.0
+          "spread": 3.0
         }
       }
     },
     "2027": {
       "candidate": "tune",
       "rule": {
-        "K": 8,
+        "K": 5,
         "band": 0.5,
         "every": 1,
         "spread": 3.0

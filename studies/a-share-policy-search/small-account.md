@@ -8,24 +8,33 @@ After all costs, 2021 to 2026-12-21, 100,000 CNY, main board stocks only. Averag
 
 | Policy | Return a year | Average stock / index | Worst drawdown | IR | Verdict |
 |---|---|---|---|---|---|
-| **New: all main board stocks, recipe chosen every year** | **22%** | 6.7% | **-29%** | **1.59** | **passes all three tests** |
-| Same way of choosing, but only with the old scores | 18% | 6.7% | -37% | 1.03 | |
-| Round 1's 100 stocks, squeezed into 100,000 CNY | 10% | 6.7% | -41% | 0.38 | too many tiny orders |
-| Large caps, newly chosen | 9% | -1.6% (CSI300) | -35% | 0.67 | fails: round 2's is steadier |
+| **New: all main board stocks, recipe chosen every year** | **22%** | 6.7% | **-26%** | **1.57** | **passes all three tests** |
+| Same way of choosing, but only with the old scores | 20% | 6.7% | -38% | 1.12 | |
+| Round 1's 100 stocks, squeezed into 100,000 CNY | 10% | 6.7% | -41% | 0.37 | too many tiny orders |
+| Large caps, newly chosen | 9% | -1.6% (CSI300) | -35% | 0.68 | fails: round 2's is steadier |
 | Large caps, round 2 (GRU, 30 stocks) at this size | 9% | -1.6% (CSI300) | -20% | 0.78 | stays, but about 1,200 orders a year |
 | Index funds: CSI300 / CSI500 / CSI1000 | -1.8% / 2.0% / 0.1% | | -41% / -40% / -46% | | |
 
 **The recipe for 2027** (winner of 2022-2026, by the rule fixed before):
 
 - **Score:** the average of round 4's `fresh2` nets and round 1's trees + nets. All of them are already frozen and running in paper trading.
-- **Hold 12 stocks**, about 8,300 CNY each, main board only.
-- **Check daily.** Sell a stock only when it falls out of the best 35% of the ranking (about place 1,000 of 3,000). Spend the money on the
-  best-ranked stock not yet held.
-- About 320 orders a year, on fewer than half of the days; trading costs about 6% of the account a year.
+- **Hold 30 stocks**, about 3,300 CNY each, main board only. A stock above 45 CNY a share is too expensive: one lot would be more than its place.
+- **Decide once a week** (every fifth trading day). Sell a stock only when it falls out of the best 35% of the ranking (about place 1,000 of
+  3,000). Spend the money on the best-ranked stocks not yet held.
+- About 490 orders a year, all on one day a week, so about 10 on such a day; trading costs about 5% of the account a year.
 
-**What to expect:** about 14 points a year above the average stock *if the future is like 2021-2026*, with a 90% range of 7 to 21 points, and a
-fall of 30 to 35% at some point. The same recipe applied to all of 2021-2026 would show 42% a year, but that is hindsight: it was chosen
+It is the sixth pretend account in paper trading ("Small account of 100,000 CNY"), with its first orders on 2026-12-29.
+
+**What to expect:** about 14 points a year above the average stock *if the future is like 2021-2026*, with a 90% range of 7 to 20 points, and a
+fall of 30% at some point. The same recipe applied to all of 2021-2026 would show 35% a year, but that is hindsight: it was chosen
 because it did well in those years. Do not expect it.
+
+**Corrected on 2026-12-25, hours after the first version.** The first version ranked the stocks with a function from round 3 that caps the best
+scores, so on a normal day 18 stocks shared the top value and the account bought them in the order of their stock codes. That does not
+matter with 100 or more stocks, but it does with 12: only 7 of the best 12 stayed the same without the ties. It was found while
+preparing paper trading. Everything after the training was run again with unchanged rules, and all numbers here are from the second run. The
+result hardly moved (first version: 22.0% a year, IR 1.59, worst drawdown -29%), and the verdicts are the same. **The recipe for 2027 did
+change:** the first version held 12 stocks and checked daily. The old numbers are in the git history (commit `b4f607c`).
 
 ## Why a small account needs its own recipe
 
@@ -98,58 +107,62 @@ between them.
 
 | Score, all main board stocks | 2016-2020 | 2021-2026 |
 |---|---|---|
-| `slow2` (new) | 2.87 / 4.10 | **1.55 / 2.05** |
-| `fresh2` (round 4) | 2.90 / 4.12 | 1.16 / 1.48 |
-| all new nets + `fresh2` | 2.90 / 4.08 | 1.18 / 1.72 |
-| `fresh2` + round 1 | 2.56 / 3.70 | 1.19 / 2.03 |
-| `main2` (new) | 2.58 / 3.63 | 1.21 / 1.66 |
-| round 1 | 2.41 / 3.49 | 1.01 / 1.64 |
-| GRU | 2.22 / 3.18 | 0.76 / 1.29 |
-| `rawslow2`, `raw2` (new) | 2.49, 2.47 | 0.57, 0.50 |
-| `trees2` (new) | 1.67 | 0.76 |
+| `slow2` (new) | 2.81 / 4.11 | **1.73 / 2.17** |
+| `fresh2` + round 1 | 2.72 / 3.85 | 1.32 / 2.13 |
+| all new nets + `fresh2` | 2.87 / 4.20 | 1.28 / 1.82 |
+| `main2` (new) | 2.58 / 3.77 | 1.26 / 1.65 |
+| everything new + round 1 | 2.78 / 3.99 | 1.25 / 1.74 |
+| `fresh2` (round 4) | 2.81 / 4.14 | 1.17 / 1.49 |
+| round 1 | 2.73 / 3.69 | 1.12 / 1.70 |
+| GRU | 2.11 / 3.12 | 0.78 / 1.31 |
+| `trees2` (new) | 1.88 / 2.86 | 0.78 / 1.19 |
+| `rawslow2`, `raw2` (new) | 2.55, 2.50 | 0.57, 0.41 |
 
-- **Slower is better for a small account.** `slow2` learns moves over 10 to 40 days. It trades about 17 times the account a year, `fresh2`
-  + round 1 about 29 times.
+- **Slower is better for a small account.** `slow2` learns moves over 10 to 40 days. With daily checks it trades about 17 times the
+  account a year, `fresh2` + round 1 about 29 times.
 - **Learning plain returns was a dead end**, even though a small account cannot cancel market movements. So was `trees2`.
 
 **Which rule?** All main board stocks, average over all scores:
 
 | | Number of stocks 5 / 8 / 12 / 20 / 30 | Keep while in the best 5% / 10% / 20% / 35% | Daily / weekly |
 |---|---|---|---|
-| Points a year above the average stock, 2021-2026 | 12 / 13 / 12 / 11 / 9 | 8 / 11 / 13 / **14** | 11 / 12 |
-| IR, 2021-2026 | 0.77 / 0.93 / 1.00 / 1.01 / 0.89 | 0.59 / 0.87 / 1.04 / **1.16** | 0.86 / 0.97 |
-| Orders a year | 180 / 290 / 460 / 790 / 1,240 | 930 / 660 / 460 / 320 | 750 / 430 |
+| Points a year above the average stock, 2021-2026 | 13 / 13 / 13 / 12 / 9 | 9 / 12 / 13 / **14** | 11 / 13 |
+| IR, 2021-2026 | 0.79 / 0.97 / 1.07 / 1.08 / 0.94 | 0.68 / 0.93 / 1.08 / **1.18** | 0.94 / 1.00 |
+| Orders a year | 160 / 270 / 430 / 770 / 1,230 | 900 / 640 / 450 / 320 | 730 / 420 |
 
-- **Between 8 and 20 stocks is the sweet spot.** With 5, luck rules; with 30, every order is only 3,300 CNY and the minimum fee takes 0.15%.
 - **Patience pays:** keeping a stock until it leaves the best third beats swapping eagerly, in both periods and for nearly every score.
-- With a patient rule, daily checks beat weekly ones by about 1 to 4 points for the best scores (sums of daily gains).
+- **How many stocks?** With 5, luck rules. With an eager rule, 30 are too many: every order is only 3,300 CNY and the minimum fee takes 0.15%. With
+  a patient rule more stocks are steadier: for the 2027 score, checked weekly, the IR rises from 1.59 (5 stocks) to 2.26 (30), while the
+  gain falls only from 27 to 25 points. 30 was the largest number tested, so a little more might do as well; that was not tried.
+- **Daily or weekly?** For `fresh2` + round 1 with 12 stocks or more, weekly is as good or better in 2021-2026 with 40% fewer orders. For
+  `slow2`, daily is slightly better.
 - Avoiding stocks that move alike (`spread`) makes the ride a little smoother but costs return. No clear gain.
 
 **Choosing year by year** (all main board stocks):
 
 | Year | Recipe chosen with the five years before | Average stock | Points above it |
 |---|---|---|---|
-| 2021 | `fresh2`, 30 stocks | +22.9% | +11.5 |
-| 2022 | `slow2`, 30 stocks | -5.1% | +21.6 |
-| 2023 | all new nets + `fresh2`, 30 stocks | +4.6% | +21.5 |
-| 2024 | `slow2`, 30 stocks | +4.6% | +18.1 |
-| 2025 | `slow2`, 30 stocks | +32.2% | +4.7 |
-| 2026 | `fresh2` + round 1, 12 stocks | -12.6% | +11.8 |
+| 2021 | all new nets + `fresh2`, 30 stocks | +22.9% | +8.3 |
+| 2022 | `slow2`, 30 stocks | -5.1% | +16.6 |
+| 2023 | round 1, 20 stocks | +4.6% | +32.6 |
+| 2024 | `slow2`, 30 stocks | +4.6% | +16.4 |
+| 2025 | `slow2`, 30 stocks | +32.2% | +3.6 |
+| 2026 | `fresh2` + round 1, 30 stocks, weekly | -12.6% | +11.9 |
 
-It beat the average stock in every year, but not always in absolute terms: 2026 still lost money.
+It beat the average stock in every year, but not always in absolute terms: 2026 ended about 1% down.
 
 **Trying to break it** (points a year above the benchmark)
 
 | | All main board stocks | Large caps, newly chosen |
 |---|---|---|
-| Base | 14.3 | 10.7 |
-| Double costs | 8.5 | 5.1 |
-| Every order one day late | 13.8 | 4.8 |
-| Filled at the opening / at the close | 16.9 / 13.8 | 14.7 / 8.5 |
-| No fills on limit days | 13.5 | 9.6 |
-| Allowed to buy ChiNext too | 13.6 | 11.4 |
-| 30,000 / 50,000 CNY | 6.3 / 11.7 | 3.3 / 7.4 |
-| 200,000 / 500,000 / 1 million CNY | 16.2 / 16.4 / 16.6 | 13.2 / 13.5 / 13.6 |
+| Base | 14.2 | 10.5 |
+| Double costs | 8.5 | 4.8 |
+| Every order one day late | 13.6 | 4.2 |
+| Filled at the opening / at the close | 16.0 / 14.4 | 14.6 / 8.4 |
+| No fills on limit days | 13.6 | 9.6 |
+| Allowed to buy ChiNext too | 13.3 | 11.5 |
+| 30,000 / 50,000 CNY | 7.1 / 12.0 | 3.2 / 7.2 |
+| 200,000 / 500,000 / 1 million CNY | 15.2 / 16.1 / 15.8 | 13.3 / 13.9 / 13.9 |
 | Lives that beat the benchmark | 30 of 30 | 30 of 30 |
 
 - **Below 50,000 CNY it stops being worth it.** The 5 CNY minimum fee eats more than half of the gain.
@@ -161,39 +174,41 @@ It beat the average stock in every year, but not always in absolute terms: 2026 
 
 | Way of choosing | Return a year | Points above | IR | Worst drawdown |
 |---|---|---|---|---|
-| 5 years before (the rule) | 22.0% | 14.3 | 1.59 | -29% |
-| 3 / 4 years before | 21.6% / 24.6% | 14.0 / 16.8 | 1.31 / 1.65 | -33% / -33% |
-| all years since 2016 | 21.9% | 14.2 | 1.64 | -33% |
-| without looking at neighbours | 21.7% | 14.0 | 1.54 | -29% |
-| at most 12 stocks | 25.4% | 17.6 | 1.32 | -30% |
-| at most 12 stocks, checked weekly | 20.8% | 13.2 | 1.03 | -37% |
+| 5 years before (the rule) | 21.9% | 14.2 | 1.57 | -26% |
+| 3 / 4 years before | 27.1% / 29.1% | 19.1 / 21.0 | 1.68 / 2.04 | -30% / -26% |
+| all years since 2016 | 22.8% | 15.1 | 1.94 | -25% |
+| without looking at neighbours | 23.0% | 15.3 | 1.69 | -26% |
+| at most 12 stocks | 25.4% | 17.5 | 1.29 | -41% |
+| at most 12 stocks, checked weekly | 23.7% | 16.0 | 1.16 | -39% |
 
-The last two rows and the split below were added after the main result was known. They answer practical questions and chose nothing.
+The last two rows and the split below were added after the main result was known. They answer practical questions and chose nothing. Fewer
+stocks earned a little more here, but with much deeper falls.
 
-- Redrawn histories (blocks of 40 days): IR 0.83 to 2.42, 7 to 21 points a year above the benchmark, never below zero.
+- Redrawn histories (blocks of 40 days): IR 0.85 to 2.37, 7 to 20 points a year above the benchmark, never below zero.
 - The best of 2,040 recipes without any skill would show an IR of about 1.4 by pure luck. The joined result is above that, although it is not
   the best of anything: every year was traded with a recipe chosen before it.
-- **Marks shrink a lot after the choice:** the winners had an IR of 2.5 to 4.2 in their choosing years and 0.4 to 3.4 in the year they traded.
-- **Half the money in the large-cap recipe is a bad idea here:** 8.8% a year. Two halves of 50,000 CNY pay too many minimum fees.
+- **Marks shrink a lot after the choice:** the winners had an IR of 2.5 to 4.4 in their choosing years and 0.5 to 3.3 in the year they traded.
+- **Half the money in the large-cap recipe is a bad idea here:** 8.9% a year. Two halves of 50,000 CNY pay too many minimum fees.
 
-**Market brakes: not adopted.** Holding half below the 120-day average raised the Sharpe ratio in 2016-2018 (0.92 to 0.94) but lowered it in
-2019-2020 (1.64 to 1.20). The volatility brake lowered it in both. On 2021-2026 both would have cost 6 to 8 points a year.
+**Market brakes: not adopted.** Holding half below the 120-day average lowered the Sharpe ratio in both test periods (0.89 to 0.79 and 1.63 to
+1.23), and so did the volatility brake. On 2021-2026 they would have cost 9 and 6 points a year.
 
 **Is the simulator right, is there a leak?** (`round5_checks.py`)
 
 - A second simulator, written in plain Python with cash and shares, gives the same result on every day of three test years (largest
   difference 0.000004 percentage points).
-- Orders 0 / 1 / 2 / 5 / 10 / 20 days late leave 14.1 / 12.2 / 10.7 / 9.3 / 8.1 / 5.6 points: a slow fade, as a real habit shows. A leak would vanish at once.
-- Without the 10 best stocks 87% of the gain is left, without the 50 best 52%. For large caps nothing is left without the 50 best, another
+- Orders 0 / 1 / 2 / 5 / 10 / 20 days late leave 14.5 / 13.2 / 12.5 / 9.7 / 8.7 / 5.0 points: a slow fade, as a real habit shows. A leak would vanish at once.
+- Without the 10 best stocks 88% of the gain is left, without the 50 best 60%. For large caps nothing is left without the 50 best, another
   reason not to trust the new large-cap recipe.
-- Four price jumps in the data are errors in the adjustment for dividends. None of the 30 lives held one of those stocks on such a day.
+- Four price jumps in the data are errors in the adjustment for dividends. None of the 30 lives held one of those stocks on such a day,
+  and none held any stock on a day it moved by more than 25%.
 
 ## What this does not prove
 
 - 2021-2026 has now been opened in five rounds. Only new days can prove anything.
-- With 12 stocks, your own account can end far from the average. In one and the same recipe, eight of ten lives ended 12 to 16 points a year above the
+- Even with 30 stocks, your own account can end away from the average. In one and the same recipe, eight of ten lives ended 12 to 16 points a year above the
   average stock; a single year can be much further off.
-- The orders must really be made: about 6 a week, on the day after the list. Skipping the unpleasant ones changes the recipe.
+- The orders must really be made: about 10 on one day a week, on the day after the list. Skipping the unpleasant ones changes the recipe.
 - Dividend tax is always counted at 20%, which is a little too strict. New share lotteries, which favour small accounts, are not counted at all.
 - This is a study, not investment advice.
 
@@ -203,4 +218,5 @@ On the GPU server, after the steps in the README: `targets.py 40`; `train_net.py
 (`--horizons 10 20 40`), `rawslow2` (both) and `main2` (`--only-main`), each with `--seeds 0 1 2 3 4 5 --years 2016-2026`;
 `train.py --name trees2-all-h<5|10|20> --horizon <5|10|20> --half-life 2 --years 2016-2026`. Then `round5.py` with `tables`, `grid`, `walk`,
 `stress`, `brakes`, `trust` and `funds`, and `round5_checks.py`. Training takes about an hour on nine GPUs, the rest about ten minutes.
-Results: `results/round5-*.csv`, `results/decision-round5.json`. Copies are on the course-server in `~/quant-results/round5`.
+Results: `results/round5-*.csv`, `results/decision-round5.json`. Copies are on the course-server in `~/quant-results/round5`
+(the first version: `~/quant-results/round5-first-version`).

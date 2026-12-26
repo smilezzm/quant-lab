@@ -25,7 +25,7 @@ from common import LOCKBOX, RESULTS, WORK, load, main_board, universe
 from finalists import GRU
 from portfolio import benchmark_weights
 from reliability import BLOCK, best_of_luck, brake_share, ir
-from round3 import OLD, blend
+from round3 import OLD, member
 from round4 import SPAN, SWITCH, YEARS, nets
 from small import (
     LIVES,
@@ -36,6 +36,7 @@ from small import (
     hidden_stocks,
     live,
     prepare,
+    ranking,
 )
 
 LOOK_BACK = 5
@@ -122,7 +123,7 @@ def table_file(track: str, name: str):
 def make_table(job) -> None:
     track, name, groups, *chinext = job
     path = table_file(track, name + (" chinext" if chinext else ""))
-    np.savez(path, **prepare(blend(groups, track), allowed(track, bool(chinext))))
+    np.savez(path, **prepare(ranking(groups, member(track)), allowed(track, bool(chinext))))
 
 
 @cache

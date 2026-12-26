@@ -13,8 +13,8 @@ complete recipe, after costs.
 
 ## Result in short
 
-**For an account of 100,000 CNY see [small-account.md](small-account.md)** (round 5): 12 to 30 main board stocks, 22% a year after costs,
-worst drawdown -29%, IR 1.59. The recipes below were made for 10 million CNY and do badly at that size.
+**For an account of 100,000 CNY see [small-account.md](small-account.md)** (round 5): 20 to 30 main board stocks, 22% a year after costs,
+worst drawdown -26%, IR 1.57. The recipes below were made for 10 million CNY and do badly at that size.
 
 On 2021-2026, after all costs (10 million CNY account). Every recipe was chosen on years before the ones it is judged on, but
 these years have been opened in every round, so read them as "probably", not "proven":
@@ -431,6 +431,12 @@ it was added with hindsight. Compare it only with its own benchmark. Rehearsed o
 came out byte for byte the same with the new code. The frozen nets agree with the ones tested on 2026 about as well as two
 consecutive years' nets of this design agree with each other (rank correlation 0.83; from year to year 0.67 to 0.91).
 
+**A sixth account, "Small account of 100,000 CNY", starts on the same day**: [round 5](small-account.md)'s recipe for 2027 (30 main board
+stocks, average of `fresh2` and round 1, decides every fifth trading day). It needs no new models. Its list comes from the backtest's own
+simulator, run one pretend day further. Rehearsed in the same way: the other five accounts came out byte for byte the same, and over 19
+rehearsed days every planned order was carried out the next day, except one sale that was blocked that day and the purchase it was to pay for.
+Its benchmark is the average main board stock.
+
 *An account's first day says little:* it buys at the day's average price, while the benchmark counts the whole day.
 
 **It runs by itself on the GPU server.** cron starts `scripts/paper_auto.py` every two hours. When new prices are out it updates the
@@ -545,6 +551,7 @@ Paper trading on the course-server, all in `~/quant-paper`:
 | connect or change the mailbox | `./mail-setup` (typed in by its owner, with an app password; stored in `~/.config`, readable only by them) |
 | run it now | `./run` (with `POLICY_HURRY=1` in front: use backup prices at once) |
 | stop it | `crontab -e` and delete the `quant-paper` line |
+| undo the sixth account | the scripts, lists and records from before it are in `~/quant-results/paper-before-small` |
 | undo the fifth account | the scripts, list and records from before it are in `~/quant-results/paper-before-round4` |
 | rebuild its Python | `./build-env` (packages: `scripts/paper_requirements.txt`) |
 
