@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from common import PAPER_START, RESULTS, SNAPSHOTS
+from common import PAPER_START, RESULTS, SNAPSHOTS, STARTS
 
 OUT = RESULTS / "paper"
 SETTINGS = Path.home() / ".config" / "quant-paper-mail.json"
@@ -33,6 +33,7 @@ ACCOUNT = 1e7  # CNY, as in the simulator
 NAMES = {
     "all round 3": "All market, steadier",
     "all old": "All market, bolder",
+    "all round 4": "All market, round 4",
     "large old": "Large caps",
     "large round 3": "Large caps, new recipe (only for comparison)",
 }
@@ -40,6 +41,20 @@ NAMES = {
 
 def growth(x: pd.Series) -> float:
     return float((1 + x).prod() - 1)
+
+
+def newcomers(h: pd.DataFrame) -> list[str]:
+    """A sentence about every account that was added later than the others."""
+    out = []
+    for key, day in STARTS.items():
+        if key not in set(h["policy"]):
+            out.append(f"{NAMES[key]} joins later: its first orders are for {day}.")
+        elif day > h["date"].min():
+            out.append(
+                f"{NAMES[key]} started on {day}, later than the others. Compare its result since "
+                "the start only with the benchmark next to it."
+            )
+    return out
 
 
 def on_time(history: pd.DataFrame, before_start: str) -> tuple[int, int]:
@@ -122,6 +137,8 @@ def report() -> tuple[str, list[str], pd.DataFrame | None, list[str]]:
     rows, clear = [], []
     for key, name in NAMES.items():
         x, w = h[h["policy"] == key], h[(h["policy"] == key) & week]
+        if x.empty:  # not started yet
+            continue
         nav = np.r_[1.0, (1 + x["ret"]).cumprod()]
         gap = x["ret"] - x["bench"]
         rows.append(
@@ -135,12 +152,13 @@ def report() -> tuple[str, list[str], pd.DataFrame | None, list[str]]:
                 "Stocks": int(x["held"].iloc[-1]),
             }
         )
-        if n >= 60 and abs(gap.mean() / gap.std() * n**0.5) > 2:
+        if len(x) >= 60 and abs(gap.mean() / gap.std() * len(x) ** 0.5) > 2:
             clear.append(name)
     table = pd.DataFrame(rows).set_index("Account")
     head = [
-        f"Four pretend accounts of 10 million CNY each, {n} trading days, prices up to {until}."
+        f"{len(rows)} pretend accounts of 10 million CNY each, {n} trading days, prices up to {until}."
     ]
+    head += newcomers(h)
     if clear:
         head.append(
             "Difference from the benchmark that luck alone rarely explains: " + "; ".join(clear)
@@ -205,6 +223,8 @@ def daily(since: str = "") -> EmailMessage:
         for key, name in NAMES.items():
             x = h[h["policy"] == key]
             new = x[x["date"].isin(dates)]
+            if new.empty:  # not started yet
+                continue
             row = {"Account": name, "Result": new["ret"], "Benchmark": new["bench"]}
             row |= {"Since start": x["ret"], "Benchmark since start": x["bench"]}
             rows.append({k: v if k == "Account" else f"{growth(v):+.2%}" for k, v in row.items()})
@@ -212,9 +232,11 @@ def daily(since: str = "") -> EmailMessage:
             buy, sell = money[money > 0], money[money < 0]
             did.append(
                 f"{name}: bought {len(buy)} stocks for {buy.sum():,.0f} CNY, "
-                f"sold {len(sell)} for {-sell.sum():,.0f} CNY."
+                f"sold {len(sell)} for {abs(sell.sum()):,.0f} CNY."
             )
         parts.append((f"Results for {when}", [], pd.DataFrame(rows)))
+        if late := newcomers(h):
+            parts.append(("", late, None))
         parts.append(("What the accounts did", did, None))
         a, b = (rows[0][k] for k in ("Result", "Benchmark"))
         m["Subject"] = f"Paper trading {when}: steadier {a}, average stock {b}"
@@ -226,6 +248,8 @@ def daily(since: str = "") -> EmailMessage:
         (f"Orders for the next trading day{first}", [f"Made from prices up to {listed}."], None)
     )
     for name in NAMES.values():
+        if name not in set(book["account"]):  # not started yet
+            continue
         x = book[(book["account"] == name) & (book[act] != 0)]
         x = (
             x.sort_values("rank", kind="stable") if "rank" in x else x
@@ -255,8 +279,8 @@ def daily(since: str = "") -> EmailMessage:
         notes.append(
             "Rank 1 is the best score that day. The very best scores are capped, so some stocks "
             "share it. No rank means excluded, for example an ST stock. "
-            "The steadier and the new large-cap account also weigh risk and trading cost, so they "
-            "do not simply buy the best ranks."
+            "The steadier, the round 4 and the new large-cap account also weigh risk and trading "
+            "cost, so they do not simply buy the best ranks."
         )
     notes.append("Simulation only. No real money, not advice on what to buy.")
     parts.append(("", notes, None))

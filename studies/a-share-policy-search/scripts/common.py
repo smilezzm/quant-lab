@@ -27,6 +27,8 @@ CHOOSE = ("2013-01-01", "2020-12-31")
 LOCKBOX = ("2021-01-01", "2026-12-21")
 # First day with paper trading orders. POLICY_START: another day, for rehearsals only.
 PAPER_START = os.environ.get("POLICY_START", "2026-12-24")
+# An account that is added later starts on a later day; the others keep their records.
+STARTS = {"all round 4": os.environ.get("POLICY_START_ROUND4", "2026-12-29")}
 MIN_AMOUNT = 1e7  # CNY traded per day, 20-day average
 
 

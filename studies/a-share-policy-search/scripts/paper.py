@@ -7,7 +7,8 @@ paper_auto.py runs this by itself after every new price release and sends the em
 
 The models in scratch/a-share-policy-search/frozen/ were trained on data up to 2026-12-21 and stay
 fixed for all of 2027 (the study re-trains once a year). The pretend accounts start with orders
-filled on common.PAPER_START. Every run recomputes them from that day, with the study's simulator.
+filled on common.PAPER_START, an account added later on its day in common.STARTS. Every run recomputes
+them from that day, with the study's simulator.
 
 Writes to results/paper/ (small, meant to be committed):
   weights-<date>.csv  what each policy wants to own after that day's close; never overwritten
@@ -38,7 +39,7 @@ import pandas as pd
 import torch
 from backup_days import compare
 from common import PAPER_START as START
-from common import RAW, RESULTS, STUDY_WORK, WORK, days, load, meta
+from common import RAW, RESULTS, STARTS, STUDY_WORK, WORK, days, load, meta
 from live_data import get_release, latest_tag
 from train import day_edges
 
@@ -49,7 +50,10 @@ HERE = Path(__file__).parent
 
 
 def policies() -> dict[str, dict]:
-    """The round 3 finalists next to the old ones, so the change itself is tested too."""
+    """The round 3 finalists next to the old ones, so the change itself is tested too.
+
+    Then the recipe that round 4's rule chose for 2027 (all market only: large caps did not pass).
+    """
     out = {}
     text = (RESULTS / "decision-round3.json").read_text(encoding="utf-8")
     for track, v in json.loads(text).items():
@@ -59,6 +63,9 @@ def policies() -> dict[str, dict]:
         text = (RESULTS / f"decision-{tag}.json").read_text(encoding="utf-8")
         v = json.loads(text)[track]
         out[f"{track} old"] = {"track": track, "groups": (v["score"],), "rule": v["rule"]}
+    v = json.loads((RESULTS / "decision-round4.json").read_text(encoding="utf-8"))["all"]["2027"]
+    net = f"net:{v['candidate']}-all"
+    out["all round 4"] = {"track": "all", "groups": (net,), "rule": v["rule"]}
     return out
 
 
@@ -204,11 +211,15 @@ def main() -> None:
     M, today, history, picks, done, marks = market(), len(d) - 1, [], [], [], []
     calm = bench("large", BRAKE_FROM, d[-1])
     for name, v in want.items():
+        begin = STARTS.get(name, START)
+        if np.busday_offset(d[-1], 1) < np.datetime64(begin):
+            print(f"{name}: no list yet, its first orders are for {begin}")
+            continue
         track, rule, z = v["track"], v["rule"], blend(v["groups"], v["track"])
         now = np.zeros(len(stocks))
-        if d[-1] >= START:
-            r, w = trade(v["groups"], track, rule, START, d[-1])
-            r["bench"] = bench(track, START, d[-1])
+        if d[-1] >= begin:
+            r, w = trade(v["groups"], track, rule, begin, d[-1])
+            r["bench"] = bench(track, begin, d[-1])
             if v.get("brake"):
                 whole = pd.Series(0.0, index=calm.index)
                 whole.update(r["ret"])
