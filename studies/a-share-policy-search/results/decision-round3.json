@@ -1,0 +1,25 @@
+{
+  "all": {
+    "candidate": "winner",
+    "groups": [
+      "net:recent-all"
+    ],
+    "rule": {
+      "risk": 100.0,
+      "horizon": 4.0,
+      "max_active": 0.005,
+      "size_pen": 0.0
+    }
+  },
+  "large": {
+    "candidate": "both",
+    "groups": [
+      "net:cross-large+net:recent-large"
+    ],
+    "rule": {
+      "risk": 10.0,
+      "horizon": 8.0,
+      "max_active": 0.02
+    }
+  }
+}

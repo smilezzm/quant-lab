@@ -22,12 +22,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
+from common import PANEL as OUT
+from common import RAW
 
 import qlab
 
-RAW = qlab.ROOT / "data" / "cn_data_2026"
 FUND = qlab.ROOT / "data" / "cn_fundamentals_2026"
-OUT = qlab.ROOT / "data" / "panel_2026"
 START = "2005-01-04"
 PRICE_FIELDS = ["open", "high", "low", "close", "vwap", "volume", "amount", "factor"]
 INDEXES = {"csi300": "sh000300", "csi500": "sh000905", "csi1000": "sh000852"}

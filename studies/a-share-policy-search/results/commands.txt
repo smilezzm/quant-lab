@@ -17,3 +17,11 @@ one(){ CUDA_VISIBLE_DEVICES=$1 nice $S --arch $2 --seeds $3 --years 2013-2026 > 
 for i in 0 1 2 3 4 5; do one $i gru $i & done
 for i in 0 1 2 3; do one $((i+6)) transformer $i & done
 wait; ls scratch/a-share-policy-search/seq | wc -l
+
+# round 3 (S = the scripts folder; one GPU per line of the work list)
+$PY $S/targets.py
+for d in raw own cross recent; do ... ; done   # train_net.py --name $d --target own|raw [--cross] [--half-life 4] --seeds N --years 2013-2020
+$PY $S/round3.py designs --jobs 20             # 2 random starts each
+# cross and recent: seeds 0-5, years 2013-2026, and 2027-2027 with --freeze (train.py and train_seq.py too)
+$PY $S/round3.py choose --jobs 20 && $PY $S/checks.py round3 && $PY $S/checks.py restart && $PY $S/reliability.py choose
+$PY $S/round3.py look --seeds 0 1 2 3 4 5 --jobs 14 && $PY $S/reliability.py look && $PY $S/reliability.py compare

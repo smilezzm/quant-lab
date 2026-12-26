@@ -84,6 +84,7 @@ def main() -> None:
     p.add_argument("--stocks", type=int, default=1000, help="stocks sampled per training day")
     p.add_argument("--days-per-step", type=int, default=4)
     p.add_argument("--folder", default="seq", help="where to save; use another one for trials")
+    p.add_argument("--freeze", action="store_true", help="save the models for paper.py")
     a = p.parse_args()
 
     out = WORK / a.folder
@@ -155,6 +156,9 @@ def main() -> None:
                     opt.step()
                     plan.step()
             net.eval()
+            if a.freeze:
+                (WORK / "frozen").mkdir(exist_ok=True)
+                torch.save(net.state_dict(), WORK / "frozen" / f"{a.arch}-s{seed}.pt")
             scores = []
             with torch.no_grad():
                 for k in np.flatnonzero((day_of >= t0 - 1) & (day_of < t1)):

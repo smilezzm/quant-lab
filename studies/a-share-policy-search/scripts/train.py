@@ -53,6 +53,10 @@ def fit_lgbm(X, y, seed, a):
         "verbosity": -1, "force_col_wise": True,
     }  # fmt: skip
     model = lgb.train(params, lgb.Dataset(X, y, params={"max_bin": 63}), num_boost_round=a.trees)
+    if a.keep:
+        a.keep.with_suffix(".txt").write_text(
+            model.model_to_string(), encoding="utf-8", newline="\n"
+        )
     return lambda Z: model.predict(Z, num_threads=a.threads).astype(np.float32)
 
 
@@ -64,18 +68,21 @@ def fit_ridge(X, y, seed, a):
     return lambda Q: (torch.nan_to_num(torch.tensor(Q, device=DEV).float()) @ w).cpu().numpy()
 
 
+def mlp(width: int):
+    nn, layers, out = torch.nn, [], width
+    for w in (512, 256, 128):
+        layers += [nn.Linear(out, w), nn.BatchNorm1d(w), nn.SiLU(), nn.Dropout(0.3)]
+        out = w
+    return nn.Sequential(nn.Dropout(0.1), *layers, nn.Linear(out, 1)).to(DEV)
+
+
 def fit_mlp(X, y, seed, a, t):
     """Small neural net trained to maximize the within-day correlation with the target."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     X = torch.nan_to_num(torch.tensor(X, device=DEV))
     y = torch.tensor(y, device=DEV)
-    nn = torch.nn
-    layers, width = [], X.shape[1]
-    for w in (512, 256, 128):
-        layers += [nn.Linear(width, w), nn.BatchNorm1d(w), nn.SiLU(), nn.Dropout(0.3)]
-        width = w
-    net = nn.Sequential(nn.Dropout(0.1), *layers, nn.Linear(width, 1)).to(DEV)
+    net = mlp(X.shape[1])
     opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=0.05)
     edges = list(zip(*day_edges(t, int(t.max()) + 1), strict=True))
     steps = a.epochs * (len(edges) // 4)
@@ -98,6 +105,8 @@ def fit_mlp(X, y, seed, a, t):
             opt.step()
             plan.step()
     net.eval()
+    if a.keep:
+        torch.save(net.state_dict(), a.keep.with_suffix(".pt"))
 
     def predict(Q):
         with torch.no_grad():
@@ -123,6 +132,7 @@ def main() -> None:
     p.add_argument("--threads", type=int, default=12)
     p.add_argument("--epochs", type=int, default=6)
     p.add_argument("--max-rows", type=int, default=1_500_000)
+    p.add_argument("--freeze", action="store_true", help="save the models for paper.py")
     a = p.parse_args()
 
     start = time.time()
@@ -152,6 +162,9 @@ def main() -> None:
         total = np.zeros(len(go), dtype=np.float64)
         Q = np.asarray(X[go[0] : go[-1] + 1][:, use])
         for seed in a.seeds:
+            a.keep = WORK / "frozen" / f"{a.name}-s{seed}" if a.freeze else None
+            if a.keep:
+                a.keep.parent.mkdir(exist_ok=True)
             pick = fit[t[fit] % step == seed % step]
             Xf, yf = np.asarray(X[pick][:, use]), y[pick]
             if a.model == "lgbm":
@@ -170,8 +183,9 @@ def main() -> None:
             f"{year}: {len(pick):,} rows (every {step} days), {time.time() - start:.0f} s",
             flush=True,
         )
-    (WORK / "pred").mkdir(exist_ok=True)
-    np.save(WORK / "pred" / f"{a.name}.npy", pred)
+    folder = WORK / ("frozen" if a.freeze else "pred")  # freezing must not replace old scores
+    folder.mkdir(exist_ok=True)
+    np.save(folder / f"{a.name}.npy", pred)
     print("saved", a.name, flush=True)
 
 

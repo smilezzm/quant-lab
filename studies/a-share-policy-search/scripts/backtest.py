@@ -21,6 +21,7 @@ from common import days, ffill, load, meta, price_limit, rolling_mean
 @dataclass(frozen=True)
 class Costs:
     fee: float = 0.0003  # commission and exchange fees, each side
+    min_fee: float = 0.0  # CNY per order; many brokers charge at least 5
     slip: float = 0.0005  # half spread / slippage, each side
     impact: float = 0.5  # x daily volatility x sqrt(order / day's turnover)
     stamp_scale: float = 1.0
@@ -80,8 +81,8 @@ class Market:
 
 @nb.njit(cache=True)
 def _run(score, t0, t1, K, keep, every, max_swap, close, fill, can_buy, can_sell, vol, amount,
-         adv, gone, haircut, raw, dividend, traded, stamp, fee, slip, impact, account, max_share,
-         tax):  # fmt: skip
+         adv, gone, haircut, raw, dividend, traded, stamp, fee, min_fee, slip, impact, account,
+         max_share, tax):  # fmt: skip
     T, N = t1 - t0, score.shape[1]
     shares = np.zeros(N)
     cash = 1.0
@@ -132,7 +133,7 @@ def _run(score, t0, t1, K, keep, every, max_swap, close, fill, can_buy, can_sell
                 if part <= 0:
                     continue
                 sale = value * part
-                c = fee + slip + stamp[t]
+                c = max(fee, min_fee / (sale * money)) + slip + stamp[t]
                 c += impact * vol[t, j] * np.sqrt(sale * money / max(amount[t, j], 1.0))
                 cash += sale * (1 - c)
                 cost_paid[i] += sale * c
@@ -157,7 +158,7 @@ def _run(score, t0, t1, K, keep, every, max_swap, close, fill, can_buy, can_sell
                 value = np.floor(value / lot + 0.2) * lot
                 if value <= 0:
                     continue
-                c = fee + slip
+                c = max(fee, min_fee / (value * money)) + slip
                 c += impact * vol[t, j] * np.sqrt(value * money / max(amount[t, j], 1.0))
                 shares[j] = value / fill[t, j]
                 last_rank[j] = r
@@ -184,8 +185,8 @@ def simulate(M: Market, score, start, end, K=50, keep=2.0, every=1, max_swap=Non
     nav, turn, cost, count, lost, weights = _run(
         score.astype(np.float64), t0, t1, K, float(keep), every, max_swap or 10**9,
         M.close, M.fill, M.can_buy, M.can_sell, M.vol, M.amount, M.adv, M.gone,
-        M.haircut, M.raw, M.dividend, M.traded, M.stamp * c.stamp_scale, c.fee, c.slip, c.impact,
-        c.account, c.max_share, c.dividend_tax,
+        M.haircut, M.raw, M.dividend, M.traded, M.stamp * c.stamp_scale, c.fee, c.min_fee, c.slip,
+        c.impact, c.account, c.max_share, c.dividend_tax,
     )  # fmt: skip
     out = pd.DataFrame({"nav": nav, "turnover": turn, "cost": cost, "held": count})
     out.index = pd.Index(M.days[t0:t1], name="date")

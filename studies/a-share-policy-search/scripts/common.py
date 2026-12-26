@@ -3,18 +3,24 @@
 from __future__ import annotations
 
 import json
+import os
 
 import numpy as np
 import pandas as pd
 
 import qlab
 
-PANEL = qlab.ROOT / "data" / "panel_2026"
-WORK = qlab.ROOT / "scratch" / "a-share-policy-search"  # big rebuildable files
+# paper.py sets POLICY_LIVE=1: newest data in its own folders, the study's fixed data untouched
+LIVE = os.environ.get("POLICY_LIVE") == "1"
+RAW = qlab.ROOT / "data" / ("cn_data_live" if LIVE else "cn_data_2026")
+PANEL = qlab.ROOT / "data" / ("panel_live" if LIVE else "panel_2026")
+STUDY_WORK = qlab.ROOT / "scratch" / "a-share-policy-search"  # big rebuildable files
+WORK = STUDY_WORK.with_name("a-share-policy-live") if LIVE else STUDY_WORK
 RESULTS = qlab.STUDIES_DIR / "a-share-policy-search" / "results"
 
 CHOOSE = ("2013-01-01", "2020-12-31")
 LOCKBOX = ("2021-01-01", "2026-12-21")
+PAPER_START = "2026-12-22"  # first day with paper trading orders
 MIN_AMOUNT = 1e7  # CNY traded per day, 20-day average
 
 

@@ -16,7 +16,7 @@ from itertools import product
 import numpy as np
 import pandas as pd
 from backtest import Costs, Market, average_return, index_return, simulate, stats
-from common import CHOOSE, WORK, daily_rank_ic, days, forward_return, load, meta, universe
+from common import CHOOSE, LIVE, WORK, daily_rank_ic, days, forward_return, load, meta, universe
 
 
 @cache
@@ -38,15 +38,25 @@ def bench(track: str, start: str, end: str) -> pd.Series:
 
 @cache
 def raw_scores(part: str) -> np.ndarray:
-    """One score per row of rows.npy. "seq:gru" = average of all finished seeds of train_seq.py."""
+    """One score per row of rows.npy.
+
+    "seq:gru" = average of all finished seeds of train_seq.py; "net:own-large" = the same for
+    train_net.py; "net:own-large@3" = its random start 3 alone.
+    """
     if part == "small":  # no model: the smaller the company, the higher the score
         return -load("float_cap")[rows()[:, 0], rows()[:, 1]]
-    if not part.startswith("seq:"):
+    if LIVE:  # written by paper.py from the frozen models
+        return np.load(WORK / "pred" / f"{part.replace(':', '-')}.npy")
+    if part[:4] not in ("seq:", "net:"):
         return np.load(WORK / "pred" / f"{part}.npy")
     t, d = rows()[:, 0], days()
     total, count = np.zeros(len(t)), np.zeros(len(t))
     first_year = {}
-    for path in sorted((WORK / "seq").glob(f"{part[4:]}-s*-*.npy")):
+    name, _, only = part[4:].partition("@")
+    files = sorted((WORK / part[:3]).glob(f"{name}-s{only or '*'}-*.npy"))
+    if not files:
+        raise SystemExit(f"no scores found for {part}")
+    for path in files:
         seed, year = path.stem.split("-")[-2:]
         a, b = np.searchsorted(d, [f"{year}-01-01", f"{int(year) + 1}-01-01"])
         lo, hi = np.searchsorted(t, [a - 1, b])

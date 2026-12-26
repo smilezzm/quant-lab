@@ -14,7 +14,7 @@ import json
 
 import numpy as np
 import torch
-from common import WORK, load, meta, universe
+from common import LIVE, PAPER_START, WORK, days, load, meta, universe
 
 DEV = "cuda"
 EPS = 1e-12
@@ -214,7 +214,10 @@ def main() -> None:
     U = universe()
     first = int(np.searchsorted(meta()["days"], "2007-01-01"))
     U[:first] = False
-    rows = np.argwhere(U).astype(np.int32)
+    keep = first
+    if LIVE:  # paper trading replays every day since its start, so all of those are needed
+        keep = min(len(U) - 60, int(np.searchsorted(days(), PAPER_START)) - 1)
+    rows = np.argwhere(U[keep:]).astype(np.int32) + np.array([keep, 0], dtype=np.int32)
     names = ["open", "high", "low", "close", "vwap", "volume", "amount", "raw_close", "float_cap"]
     D = {n: load(n) for n in names}
     T, N = U.shape
@@ -232,12 +235,12 @@ def main() -> None:
         for part in (alpha158(*price), extras(d, market)):
             for name, x in part:
                 cols.append(name)
-                block.append(torch.where(torch.isfinite(x), x, torch.nan)[first:].cpu().numpy())
+                block.append(torch.where(torch.isfinite(x), x, torch.nan)[keep:].cpu().numpy())
         blocks.append(np.stack(block))
         print(f"features for stocks {a}-{a + chunk}: {len(cols)}", flush=True)
 
     X = np.empty((len(rows), len(cols)), dtype=np.float16)
-    ok = torch.tensor(U[first:], device=DEV)
+    ok = torch.tensor(U[keep:], device=DEV)
     last = np.array(meta()["last_row"])
     for k in ("float_cap", "amount"):  # guard: coverage must not reveal later delistings
         have = np.isfinite(D[k])

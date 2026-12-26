@@ -1,0 +1,31 @@
+{
+  "id": "5b78a192",
+  "run_id": "5b78a1922adc4601ac89ee0e487da95c",
+  "study": "a-share-policy-search",
+  "variant": "round3-all",
+  "date": "2026-12-23",
+  "started_utc": "2026-12-23T12:08:18+00:00",
+  "duration_s": 0,
+  "machine": "mac",
+  "config_path": null,
+  "experiment": "a-share-policy-search",
+  "git_head_at_export": "91467c9",
+  "notes": "Round 3, second look at 2021-2026: own-move nets with a risk-model portfolio, trained on course-server",
+  "metrics": {
+    "1day.excess_return_with_cost.annualized_return": 0.087562,
+    "1day.excess_return_with_cost.information_ratio": 1.781454,
+    "1day.excess_return_with_cost.max_drawdown": -0.084968,
+    "return_per_year": 0.1686,
+    "sharpe": 0.76,
+    "worst_drawdown": -0.3506
+  },
+  "params": {
+    "horizon": "4.0",
+    "max_active": "0.005",
+    "risk": "100.0",
+    "size_pen": "0.0",
+    "track": "all"
+  },
+  "config_summary": null,
+  "curve_file": "2026-12-23_a-share-policy-search__round3-all_5b78a192.csv"
+}

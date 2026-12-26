@@ -1,6 +1,8 @@
 """Put the lockbox results into the project's run log (MLflow), one run per policy.
 
     uv run python studies/a-share-policy-search/scripts/record_results.py --tag tabular
+    uv run python studies/a-share-policy-search/scripts/record_results.py --tag round3 \
+        --policies "all round 3" "large round 3"
     uv run python tools/log_runs.py --note "..."
 
 The models are trained on the course-server, so this PC only sees the small files in results/.
@@ -26,8 +28,9 @@ def main() -> None:
     p.add_argument("--policies", nargs="+", help="only these (default: all), e.g. 'large finalist'")
     a = p.parse_args()
     tag = a.tag
-    table = pd.read_csv(RESULTS / f"lockbox-{tag}.csv")
-    daily = pd.read_csv(RESULTS / f"lockbox-{tag}-daily.csv", index_col=0, parse_dates=True)
+    kind = "look" if tag == "round3" else "lockbox"  # 2021-2026 was no longer unseen in round 3
+    table = pd.read_csv(RESULTS / f"{kind}-{tag}.csv")
+    daily = pd.read_csv(RESULTS / f"{kind}-{tag}-daily.csv", index_col=0, parse_dates=True)
     decision = json.loads((RESULTS / f"decision-{tag}.json").read_text(encoding="utf-8"))
     qlab.init()
     for _, row in table[(table["setup"] == "base") & (table["track"] != "-")].iterrows():
@@ -40,9 +43,11 @@ def main() -> None:
         key = "1day.excess_return_with_cost."
         # "return" is already net of costs, so the cost column is zero.
         report = pd.DataFrame({"return": ret, "bench": bench, "cost": 0.0, "turnover": 0.0})
-        name = f"{tag}-{row['policy']}".replace(" ", "-")
+        words = row["policy"].replace(" round 3", "") if tag == "round3" else row["policy"]
+        name = f"{tag}-{words}".replace(" ", "-")
         with R.start(experiment_name="a-share-policy-search", recorder_name=name):
-            rule = decision[row["track"]]["rule"] if row["policy"].endswith("finalist") else {}
+            final = row["policy"].endswith(("finalist", "round 3"))
+            rule = decision[row["track"]]["rule"] if final else {}
             R.log_params(track=row["track"], **rule)
             R.log_metrics(
                 **{
