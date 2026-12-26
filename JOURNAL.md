@@ -7,14 +7,24 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
 ## Handoff
 
 <!-- Rewrite at the end of every session: which machine, when, and anything left half-done. -->
-- Last session: **windows**, 2026-12-22.
-- Unfinished work: none in `lightgbm-tuning` (done). None in `a-share-policy-search` (done).
+- Last session: **mac**, 2026-12-25.
+- Unfinished work: none. `a-share-policy-search` round 4 is finished, and its all-market recipe is the fifth paper trading account
+  (first orders 2026-12-29). To check: Monday's email (2026-12-28) should list its first orders, Tuesday's its first result.
+- **Paper trading runs by itself** on the course-server (`~/quant-paper`, cron every two hours) and sends an email for every trading day and a summary every Saturday.
+  How to look, stop or change it: the table in the study README, "How to run it again". Now and then copy
+  `repo/studies/a-share-policy-search/results/paper/` from there into this repo (without `auto.*`) and commit it, and copy
+  `repo/data/cn_snapshots_live/` and `cn_days_live/` too (not in git, on **mac** up to 2026-12-25; lost snapshots cannot be fetched again).
+- Large files on that server were moved from `/tmp` to the big disk on 2026-12-25:
+  `/data/course-storage-20261201/<login>/<login>-llamafactory/quant-lab`
+  (`training/`: data, model inputs, predictions; `live/`: used by paper trading). The odd folder is the only place there we may
+  write to; the course staff manage it. The frozen models and all results are also in the server's home, `~/quant-results`
+  (checksums in `frozen.sha256`). Rebuilding the rest takes `get_data.py`, `panel.py` and `features.py`.
+- **The GitHub repository is public**: no student number, email address, server login or key in any committed file (`<login>` stands
+  for the server account).
+- `lightgbm-tuning` is done.
 - `a-share-policy-search` needs two new datasets on the other PC (`cn_data_2026`, `cn_fundamentals_2026`), but only to
   re-run it: `uv run python studies/a-share-policy-search/scripts/get_data.py`. Its models were trained on the user's
   course-server; the results are in the study's `results/` folder.
-- **Mac, once, after pulling:** the study `learn-gbdt-from-scratch` was removed on purpose. Delete its local MLflow
-  runs too, or `tools/log_runs.py` will export them again:
-  `uv run python -c "import qlab; from mlflow import MlflowClient as C; c = C(tracking_uri=qlab.MLFLOW_URI); e = c.get_experiment_by_name('learn-gbdt-from-scratch'); e and c.delete_experiment(e.experiment_id)"`
 - Next machine should: run `uv run python tools/sync_check.py`. No new packages.
 
 ## Current status
@@ -26,14 +36,16 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
   shared code in `src/qlab/`, tooling in `tools/`. Rules are in CLAUDE.md under "Where things go".
 - Studies: `baseline-lgbm-alpha158` (done, runs `e688117a` mac, `24ca9136` windows);
   `lightgbm-tuning` (done, best settings in its `configs/slow-small-trees.yaml`, run `f4178870`).
-- `a-share-policy-search`: done. Test 2021-2026 after costs: large caps (GRU, 30 CSI300 stocks) 13.5% a year with a -21% worst drawdown,
-  all market (trees + nets, 100 stocks) 23.3% with -46%; CSI300 -1.6%, baseline recipe -0.4%. Runs `a1ed69ee`, `880dbc21`.
+- `a-share-policy-search`: automatic paper trading, first orders 2026-12-24 (fifth account 2026-12-29). Test 2021-2026 after costs: large caps (GRU, 30 CSI300 stocks) 13.5% a year, worst
+  drawdown -21%, IR 1.11; all market, new (own-move nets + risk model, about 290 stocks) 16.9%, -35%, IR 1.80, but only for accounts of
+  10 million CNY and more; **newest (round 4: the same idea, recent years count much more) about 20%, -35%, IR about 2.4**;
+  all market, old (trees + nets, 100 stocks) 23.3%, -46%, IR 1.21. CSI300 -1.6%. Runs `a1ed69ee`, `5b78a192`, `88cb8b7f`, `880dbc21`.
 - Learning progress: plain-language guide to the baseline (`docs/how-the-baseline-works.md`), no concept notebooks yet.
 
 ## Next steps
 
-1. `a-share-policy-search`: freeze both recipes and record their picks from now on (paper trading). 2021-2026 is
-   used up as a test, so only new days can tell us more.
+1. `a-share-policy-search`: read the reports; compare the pretend accounts after some months. No more tuning on 2021-2026: after four
+   rounds only new days can tell more. Still missing: a good recipe for small accounts (fewer, larger orders).
 2. New study on the trading rules for CSI300, starting from `slow-small-trees`: better ranking barely reached the returns.
    In `a-share-policy-search` no trading rule stood out for CSI300 stocks. Choose on **valid** years.
 3. Study `learn-returns-and-risk`: returns, volatility, Sharpe, drawdown on a few CSI300 stocks.
@@ -41,6 +53,50 @@ Experiment numbers live in [`experiments/README.md`](experiments/README.md). Ref
 5. Study `learn-backtest-mechanics`: walk through the baseline backtest (TopkDropout, costs, turnover).
 
 ---
+
+## 2026-12-25 · mac · Policy search, round 4: recent years count more
+
+- Question (from the user): so much happened in recent years, is it enough to lean on data before 2020? The models were already
+  re-trained every year, but every old day counted as much as a recent one, and recipes were chosen on 2013-2020 only.
+- A net that stopped learning in 2020 loses 22 to 25% of its skill by 2026, and keeps the rest.
+- 11 new designs, and a new way to choose: each year 2021-2026 is traded with the winner of the five years before it. Rules and
+  verdict were written before any training.
+- **All market passes:** halving a day's weight in training every 2 years gives IR 2.59 with the planned three random starts, 2.42 with
+  six (the fairer number), against 1.80. Same worst drawdown (-35%). Most of the gain is saved trading cost. Run `88cb8b7f`.
+- **Large caps fail:** IR 0.70 against 1.11 for round 2's GRU, which stays. Run `5773912f`.
+- Using *only* the last 5 years was among the worst; so were a bonus for the top stocks and faster targets. Longer price history,
+  market-state inputs and re-training twice a year brought little.
+- Checks: scrambling all prices after New Year 2023 leaves that year's scores unchanged, so no leak; neighbouring settings form a
+  smooth hill; it survives double costs and orders one day late. With 1 million CNY round 1's recipe is still better.
+- The course-server is now reached through the VPN only; the detour through the Windows PC is retired.
+- Added to paper trading as a fifth account, "All market, round 4", with its own later start (2026-12-29) and in the emails. Rehearsed on
+  a copy first; the four old accounts and their records did not change.
+- Lesson: two sessions used the same folder. One copied the records from the server while the other had just extended
+  `frozen.sha256` here, and the older list came back. Copy `results/paper/` from the server only when nobody is changing it.
+
+## 2026-12-23 · mac · Policy search, round 3: steadier all-market recipe, paper trading
+
+- New: nets that learn each stock's **own move** (without shared market movements), and a portfolio that weighs every score
+  against risk and trading cost. Chosen on 2013-2020; the rules for replacing an old recipe were written before the look at 2021-2026.
+- All market: IR 1.80 against 1.21 for the old recipe, worst drawdown -35% against -46%, but a lower return (16.9% against
+  23.3% a year). It replaces the old one for accounts of 10 million CNY and more. With 1 million, minimum fees and
+  100-share lots eat it: 1.7 points above the average stock, the old recipe keeps 15.6. Run `5b78a192`.
+- Large caps: IR 0.79 against 1.11, so the old GRU stays. On 2013-2020 the new one had looked twice as good. Run `6995ddbe`.
+- Bug found and fixed before choosing: the portfolio's cost estimate shrank as the pretend account grew, so it overtraded.
+  `checks.py restart` now guards against it. Rounds 1 and 2 were not affected.
+- Checks passed: inputs unchanged when the future is deleted, results recomputed from holdings, signal fades smoothly.
+- Paper trading made automatic (`paper_auto.py`, `paper_mail.py`, `live_data.py`). Found on the way: the ST guess had been nearly
+  blind since the rule change of July 2026 and share counts were eight months old. Both now come from a daily snapshot of public quotes,
+  for paper trading only; the start moved to 2026-12-24.
+- Daily email on the user's wish: results, trades with prices, next orders with scores. New files per day: `trades-*`, `scores-*`.
+- Second price source for paper trading (`backup_days.py`), because the main one is late on about one day in ten and was stuck
+  after 2026-12-21. Same prices on all 5,200 stocks where both exist. The first list, for 2026-12-24, was made with it in time.
+  Eastmoney stopped answering the server after a fast test, so the backup uses Tencent, slowly.
+- Checked before the start: frozen models give exactly the training scores, and a trial replay of 139 days ran without gaps.
+  A trial list held 16 ST stocks, which led to the fix above. The large-cap round 3
+  account also uses a volatility brake, which helped on 2013-2020 but not on 2021-2026.
+- The Mac reaches the course-server through the university VPN or through the Windows PC. Both can be down at once, so start long jobs
+  detached.
 
 ## 2026-12-22 · windows · Policy search on 2013-2026 data
 
