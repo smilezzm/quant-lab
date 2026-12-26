@@ -1,0 +1,28 @@
+{
+  "id": "88cb8b7f",
+  "run_id": "88cb8b7f9b0645128cfa333abdc6c7e8",
+  "study": "a-share-policy-search",
+  "variant": "round4-all",
+  "date": "2026-12-25",
+  "started_utc": "2026-12-25T17:53:08+00:00",
+  "duration_s": 0,
+  "machine": "mac",
+  "config_path": null,
+  "experiment": "a-share-policy-search",
+  "git_head_at_export": "91467c9",
+  "notes": "Round 4, 2021-2026: every year traded with the recipe that did best in the five years before; three random starts, trained on course-server",
+  "metrics": {
+    "1day.excess_return_with_cost.annualized_return": 0.121812,
+    "1day.excess_return_with_cost.information_ratio": 2.570034,
+    "1day.excess_return_with_cost.max_drawdown": -0.082267,
+    "return_per_year": 0.2104,
+    "sharpe": 0.9076,
+    "worst_drawdown": -0.3411
+  },
+  "params": {
+    "chosen": "every year with the five years before",
+    "track": "all"
+  },
+  "config_summary": null,
+  "curve_file": "2026-12-25_a-share-policy-search__round4-all_88cb8b7f.csv"
+}

@@ -1,6 +1,6 @@
 """Round 3 training target: each stock's OWN move, with the shared market movements taken out.
 
-    python targets.py            # writes scratch/.../own-h5.npy, own-h10.npy, own-h20.npy
+    python targets.py            # writes scratch/.../own-h2.npy, own-h5.npy, own-h10.npy, own-h20.npy
 
 Most of a stock's return comes from moves it shares with others (the market, its sector, its size
 group). A risk-controlled portfolio cannot earn those, so the nets should not chase them. For each
@@ -16,7 +16,7 @@ from common import WORK, days, forward_return
 from portfolio import risk_model, size_z
 from train import day_edges
 
-HORIZONS = (5, 10, 20)
+HORIZONS = (2, 5, 10, 20)
 
 
 def main() -> None:

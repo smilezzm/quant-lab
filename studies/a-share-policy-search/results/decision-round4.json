@@ -1,0 +1,143 @@
+{
+  "all": {
+    "by_year": {
+      "2021": {
+        "candidate": "fresh2",
+        "rule": {
+          "risk": 100,
+          "horizon": 4,
+          "max_active": 0.005,
+          "size_pen": 0.0
+        },
+        "ir_before": 7.993015619337652
+      },
+      "2022": {
+        "candidate": "fresh2",
+        "rule": {
+          "risk": 100,
+          "horizon": 4,
+          "max_active": 0.005,
+          "size_pen": 0.004
+        },
+        "ir_before": 6.698730944911952
+      },
+      "2023": {
+        "candidate": "fresh2",
+        "rule": {
+          "risk": 100,
+          "horizon": 4,
+          "max_active": 0.005,
+          "size_pen": 0.0
+        },
+        "ir_before": 5.180498844311853
+      },
+      "2024": {
+        "candidate": "fresh2",
+        "rule": {
+          "risk": 50,
+          "horizon": 2,
+          "max_active": 0.005,
+          "size_pen": 0.0
+        },
+        "ir_before": 4.130039614599837
+      },
+      "2025": {
+        "candidate": "fresh2",
+        "rule": {
+          "risk": 50,
+          "horizon": 2,
+          "max_active": 0.005,
+          "size_pen": 0.0
+        },
+        "ir_before": 3.149464775539846
+      },
+      "2026": {
+        "candidate": "fresh2",
+        "rule": {
+          "risk": 50,
+          "horizon": 2,
+          "max_active": 0.005,
+          "size_pen": 0.0
+        },
+        "ir_before": 3.0221005925302395
+      }
+    },
+    "2027": {
+      "candidate": "fresh2",
+      "rule": {
+        "risk": 100,
+        "horizon": 2,
+        "max_active": 0.01,
+        "size_pen": 0.0
+      }
+    },
+    "tried": 972
+  },
+  "large": {
+    "by_year": {
+      "2021": {
+        "candidate": "fresh4",
+        "rule": {
+          "risk": 25,
+          "horizon": 4,
+          "max_active": 0.02
+        },
+        "ir_before": 3.896967389118406
+      },
+      "2022": {
+        "candidate": "fresh4",
+        "rule": {
+          "risk": 25,
+          "horizon": 4,
+          "max_active": 0.02
+        },
+        "ir_before": 3.2694826188674226
+      },
+      "2023": {
+        "candidate": "fresh4",
+        "rule": {
+          "risk": 25,
+          "horizon": 4,
+          "max_active": 0.02
+        },
+        "ir_before": 2.5835513123021023
+      },
+      "2024": {
+        "candidate": "tune",
+        "rule": {
+          "K": 50,
+          "keep": 5,
+          "every": 1
+        },
+        "ir_before": 2.4990408866879403
+      },
+      "2025": {
+        "candidate": "tune",
+        "rule": {
+          "K": 30,
+          "keep": 5,
+          "every": 1
+        },
+        "ir_before": 1.9679029911542172
+      },
+      "2026": {
+        "candidate": "tune",
+        "rule": {
+          "K": 30,
+          "keep": 5,
+          "every": 5
+        },
+        "ir_before": 1.276179133047033
+      }
+    },
+    "2027": {
+      "candidate": "gru",
+      "rule": {
+        "K": 50,
+        "keep": 3,
+        "every": 5
+      }
+    },
+    "tried": 648
+  }
+}

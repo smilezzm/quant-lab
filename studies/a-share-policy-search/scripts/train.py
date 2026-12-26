@@ -123,6 +123,7 @@ def main() -> None:
     p.add_argument("--model", choices=["lgbm", "mlp", "ridge"], default="lgbm")
     p.add_argument("--features", choices=["all", "alpha158", "extras"], default="all")
     p.add_argument("--train-on", choices=["all", "csi300", "csi800"], default="all")
+    p.add_argument("--target", choices=["raw", "own"], default="raw", help="own: see targets.py")
     p.add_argument("--horizon", type=int, default=10)
     p.add_argument("--years", default="2013-2020")
     p.add_argument("--lookback", type=int, default=0, help="years of training data; 0 = all")
@@ -147,7 +148,10 @@ def main() -> None:
         member = load("in_csi300")[t, j]
         if a.train_on == "csi800":
             member = member | load("in_csi500")[t, j]
-    y = rank_target(forward_return(a.horizon), t, j, member, len(d))
+    if a.target == "own":
+        y = np.where(member, np.load(WORK / f"own-h{a.horizon}.npy"), np.nan).astype(np.float32)
+    else:
+        y = rank_target(forward_return(a.horizon), t, j, member, len(d))
     print(a.name, len(cols), "features, target ready", round(time.time() - start), "s", flush=True)
 
     pred = np.full(len(t), np.nan, dtype=np.float32)

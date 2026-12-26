@@ -26,5 +26,24 @@ $PY $S/round3.py designs --jobs 20             # 2 random starts each
 $PY $S/round3.py choose --jobs 20 && $PY $S/checks.py round3 && $PY $S/checks.py restart && $PY $S/reliability.py choose
 $PY $S/round3.py look --seeds 0 1 2 3 4 5 --jobs 14 && $PY $S/reliability.py look && $PY $S/reliability.py compare
 
+# round 4 (work list: one line per design and random start, one GPU each; all with --years 2016-2026)
+$PY $S/targets.py                              # adds the 2-day target
+$PY $S/train_net.py --name twice --cross --twice --seeds 0             # and seeds 1, 2, as for all below
+$PY $S/train_net.py --name long --cross --length 120 --stocks 500 --seeds 0
+$PY $S/train_net.py --name fresh2 --cross --half-life 2 --seeds 0      # fresh4: --half-life 4
+$PY $S/train_net.py --name last5 --cross --last-years 5 --seeds 0
+$PY $S/train_net.py --name tune --cross --tune-years 2 --seeds 0
+$PY $S/train_net.py --name quick --cross --horizons 2 5 10 --seeds 0
+$PY $S/train_net.py --name state --state --seeds 0
+$PY $S/train_net.py --name top --cross --top --seeds 0
+$PY $S/train_net.py --name stop2020 --cross --stop 2020 --seeds 0 --years 2021-2026
+$PY $S/train.py --name mlp-own-all-h5 --model mlp --target own --horizon 5 --seeds 0 1 2      # h10, h20; mlp-own-800-*: --train-on csi800
+$PY $S/train.py --name trees-own-all-h5 --target own --horizon 5 --threads 8                  # the same variants
+$PY $S/round4.py age && $PY $S/round4.py grid --jobs 20 && $PY $S/round4.py walk && $PY $S/round4.py stress
+# after the choice, only to test it: fresh2 with seeds 3, 4, 5, and --half-life 1 and 3 (fresh1, fresh3) with seeds 0, 1, 2
+$PY $S/check_training.py 2023 fresh2 --cross --half-life 2
+$PY $S/round4_checks.py && $PY $S/round4.py stress && $PY $S/round4.py compare
+$PY $S/train_net.py --name fresh2 --cross --half-life 2 --seeds 0 --years 2027-2027 --freeze     # seeds 0-5
+
 # paper trading: cron line of the server account
 17 */2 * * * "$HOME/quant-paper/run"

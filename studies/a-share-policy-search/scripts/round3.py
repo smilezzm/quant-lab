@@ -48,7 +48,8 @@ def member(track: str) -> np.ndarray:
 def blend(groups: tuple[str, ...], track: str) -> np.ndarray:
     """Each group is a "+" list of scores; groups count equally. Bell-curve values per day."""
     m = member(track)
-    parts = [normal_scores(score_matrix(g, m), m) for g in groups]
+    once = {g: normal_scores(score_matrix(g, m), m) for g in dict.fromkeys(groups)}
+    parts = [once[g] for g in groups]
     return normal_scores(sum(parts), m) if len(parts) > 1 else parts[0]
 
 
@@ -65,7 +66,11 @@ def blends(track: str) -> dict[str, tuple[str, ...]]:
 
 def trade(groups, track, rule, start, end, M=None, costs=None, late=False):
     """rule has "K" -> old top-K rules, otherwise the risk-model portfolio."""
-    M, z = M or market(), blend(groups, track)
+    return trade_scores(blend(groups, track), track, rule, start, end, M, costs, late)
+
+
+def trade_scores(z, track, rule, start, end, M=None, costs=None, late=False):
+    M = M or market()
     if late:
         z = np.vstack([np.full_like(z[:1], np.nan), z[:-1]])
     if "K" in rule:
